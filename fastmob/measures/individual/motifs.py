@@ -366,9 +366,9 @@ def motif_distribution(daily: Any, motif_id_col: str = "motif_id") -> Any:
     Returns
     -------
     DataFrame
-        One row per motif with ``motif_id``, ``count`` (number of user-days) and ``percentage`` (of all rows).
-        The id packs the number of distinct places into its high bits (``motif_id // 2**36``); the id -1 marks
-        days with more than six distinct places. The result is in the input's dataframe type.
+        One row per motif with ``motif_id``, ``count`` (number of user-days) and ``percentage`` (of all rows). The id
+        packs the number of distinct places into its high bits (``motif_id // 2**36``). The id -1 marks days with more
+        than six distinct places. The result is in the input's dataframe type.
     """
     df = nw.from_native(daily, eager_only=True)
     if motif_id_col not in df.columns:

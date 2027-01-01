@@ -109,8 +109,8 @@ class Positionfixes(TrajDataFrame):
             via `generate_staypoints`, so stop-detection parameters
             match).
         gap_threshold_min : float, optional
-            Reserved for future gap-based tripleg splitting; unused by the
-            current ``"between_staypoints"`` method. Default ``15.0``.
+            Reserved for future gap-based tripleg splitting. The current ``"between_staypoints"`` method does not use
+            it. Default ``15.0``.
         **stop_kwargs
             Stop-detection parameter overrides forwarded to
             `fastmob.preprocessing.segment` (``stop_radius_km``,

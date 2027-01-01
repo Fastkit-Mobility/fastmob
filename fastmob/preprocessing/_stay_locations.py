@@ -59,7 +59,7 @@ def stay_locations(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     minutes_for_a_stop:
         Minimum duration (minutes) to qualify as a stop.
     spatial_radius_km:
@@ -76,13 +76,13 @@ def stay_locations(
         ended. Matches trackintel's ``generate_staypoints(include_last=...)``,
         except trackintel defaults this to ``False``.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------

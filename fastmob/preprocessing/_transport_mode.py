@@ -64,8 +64,7 @@ def predict_transport_mode(
         to catch every remaining row). Defaults to
         `DEFAULT_MODE_CATEGORIES`.
     speed_col : str, optional
-        Column holding each row's average speed, km/h. Default
-        ``"mean_speed_kmh"`` (Triplegs' own column).
+        Column containing each row's average speed in km/h. Default ``"mean_speed_kmh"`` (Triplegs' own column).
 
     Returns
     -------
@@ -135,8 +134,8 @@ def calculate_modal_split(
     Returns
     -------
     dataframe
-        One row per ``mode``, plus ``uid`` and a time bucket when requested, with a
-        ``value`` column.
+        One row per ``mode`` with a ``value`` column. The output also includes ``uid`` and a time bucket when
+        requested.
     """
     if metric not in ("count", "distance", "duration"):
         raise ValueError(f"unknown modal-split metric: {metric!r}; choose from ['count', 'distance', 'duration']")

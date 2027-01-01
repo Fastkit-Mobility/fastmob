@@ -33,7 +33,7 @@ def create_activity_flag(
     method: str = "time_threshold",
     time_threshold_min: float = 15.0,
 ) -> Any:
-    """Flag each staypoint as a genuine "activity" (vs. a transient stop) by dwell time.
+    """Use dwell time to decide which staypoints count as an "activity" and which are transient stops.
 
     Parameters
     ----------
@@ -43,8 +43,7 @@ def create_activity_flag(
     method : str, optional
         Only ``"time_threshold"`` is implemented.
     time_threshold_min : float, optional
-        Minimum dwell time, in minutes, to count as an activity.
-        Default ``15.0``.
+        Minimum dwell time in minutes for an activity. Default ``15.0``.
 
     Returns
     -------
@@ -103,15 +102,12 @@ def identify_locations(
         Locations previously generated from ``staypoints`` (via
         `Staypoints.generate_user_locations`), so ``location_id`` values line up.
     staypoints : Staypoints
-        Must carry a ``location_id`` column (the enriched `Staypoints`
-        returned alongside ``locations``).
+        Must contain a ``location_id`` column (the enriched `Staypoints` returned alongside ``locations``).
     method : str, optional
-        Only ``"freq"`` is implemented: per user, the location with the
-        most total night-time dwell (``night_start_hour``..``night_end_hour``,
-        wrapping midnight) is labeled ``"home"``; the location (other than
-        home) with the most total weekday daytime dwell
-        (``work_start_hour``..``work_end_hour``, Mon-Fri) is labeled
-        ``"work"``. Every other location is ``"other"``.
+        Only ``"freq"`` is implemented. For each user, the location with the most total night-time dwell
+        (``night_start_hour``..``night_end_hour``, wrapping midnight) receives the label ``"home"``. Of the remaining
+        locations, the one with the most total weekday daytime dwell (``work_start_hour``..``work_end_hour``, Mon-Fri)
+        receives the label ``"work"``. Every other location is ``"other"``.
     night_start_hour : int, optional
         Hour-of-day boundaries (0-23) used by the ``"freq"`` heuristic.
     night_end_hour : int, optional

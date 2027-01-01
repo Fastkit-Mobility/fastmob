@@ -27,7 +27,7 @@ def information_gain(true, pred) -> float:
     Returns
     -------
     float
-        Information gain value; 0.0 when the distributions are identical.
+        Information gain value, equal to 0.0 for identical distributions.
 
     Examples
     --------
@@ -46,7 +46,7 @@ def information_gain(true, pred) -> float:
 
 
 def kullback_leibler_divergence(true, pred) -> float:
-    """Return the Kullback–Leibler divergence \\(D_\\mathrm{KL}(\\mathrm{true}\\,\\|\\,\\mathrm{pred})\\).
+    """Return the Kullback-Leibler divergence \\(D_\\mathrm{KL}(\\mathrm{true}\\,\\|\\,\\mathrm{pred})\\).
 
     \\[
     D_\\mathrm{KL}(P \\,\\|\\, Q) = \\sum_k p_k \\log\\left(\\frac{p_k}{q_k}\\right)
@@ -65,7 +65,7 @@ def kullback_leibler_divergence(true, pred) -> float:
     Returns
     -------
     float
-        KL divergence; 0.0 when the distributions are identical.
+        KL divergence, equal to 0.0 for identical distributions.
 
     Examples
     --------

@@ -42,13 +42,13 @@ def work_location(
     end_work : int, optional
         Hours of the working window. Default 8 and 18.
     datetime_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     lat_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     lng_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     uid_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
 
     Returns
     -------

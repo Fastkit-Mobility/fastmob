@@ -426,7 +426,7 @@ class DistributionFit:
         Returns
         -------
         numpy.ndarray
-            The density at each point; 0 outside ``[xmin, xmax]``.
+            The density at each point, which is 0 outside ``[xmin, xmax]``.
         """
         grid, p = self._grid()
         x = np.asarray(x, dtype=float)
@@ -480,8 +480,8 @@ class DistributionFit:
         Returns
         -------
         ProfileInterval
-            The interval, which ends are open, the nuisance parameters at a bound, and the profile curve as a
-            table of the points that were evaluated.
+            The result includes the interval and indicates which ends are open. It also identifies any nuisance
+            parameters at a bound and gives the profile curve as a table of evaluated points.
 
         Raises
         ------
@@ -690,47 +690,47 @@ def fit_distance_distribution(
     Parameters
     ----------
     values : array-like
-        Positive values such as jump lengths in kilometres. Pass a flat array; use ``numpy.concatenate`` on
-        the lists returned by `jump_lengths`.
+        Positive values such as jump lengths in kilometres. Pass a flat array. To flatten the lists returned by
+        `jump_lengths`, use ``numpy.concatenate``.
     family : str, optional
         One of ``"truncated_powerlaw"`` (default), ``"shifted_powerlaw"``, ``"powerlaw"``, ``"exponential"`` or
         ``"lognormal"``.
     xmin : float, optional
         Lower end of the fitted range. Default: the smallest positive value. Raise it to ignore GPS noise.
     xmax : float, optional
-        Upper end of the fitted range. Default: the largest value, which makes the sample maximum a hard limit of
-        the distribution and can hide a cutoff (the likelihood cannot tell a cutoff from the end of the data). When
-        the study area has a known largest distance (the diagonal of its bounding box, or half the Earth's
-        circumference for global data) pass it here; a warning is issued for the families with a cutoff when
-        ``xmax`` is left out.
+        Upper end of the fitted range. The default is the largest value, which makes the sample maximum a hard limit
+        of the distribution and can hide a cutoff. With that limit, the likelihood does not distinguish a cutoff
+        from the end of the data. If the study area has a known largest distance (the diagonal of its bounding box,
+        or half the Earth's circumference for global data), pass it here. Leaving out ``xmax`` triggers a warning
+        for families with a cutoff.
     bins : int, optional
         Number of geometric bins, at least 10. Default 200.
     n_bootstrap : int, optional
-        Bootstrap replicates for the standard errors and intervals; 0 skips them. Default 100.
+        Number of bootstrap replicates for the standard errors and intervals. Set it to 0 to skip both. Default 100.
     confidence : float, optional
         Confidence level of the intervals, between 0 and 1. Default 0.95.
     n_gof : int, optional
-        Parametric-bootstrap replicates for the goodness-of-fit p-value; 0 skips it. Default 0. The test treats
-        the values as independent, so with clustered values (many jumps per user) it is too optimistic.
+        Number of parametric-bootstrap replicates for the goodness-of-fit p-value. Set it to 0 to skip the test.
+        Default 0. The test assumes independent values and is too optimistic for clustered data (many jumps per user).
     groups : array-like, optional
-        One label per value (for example the user id of each jump). When given, the bootstrap for the standard
-        errors and intervals resamples whole groups instead of single values, which widens the intervals when
-        the values of a group are alike. Use it whenever the values come from a limited number of people.
+        One label per value, such as the user id of each jump. With labels, the bootstrap for the standard errors and
+        intervals resamples whole groups instead of individual values. This widens the intervals when the values in a
+        group are alike. Use labels whenever the values come from a limited number of people.
     max_cutoff : float, optional
         Largest value that ``kappa`` can take. Default 1,000 times ``xmax``, so that the cutoff factor is practically 1 over the whole range.
     bounds : dict, optional
         Search range ``{parameter: (low, high)}`` of any parameter, in the units of the values for ``r0`` and
-        ``kappa``. It overrides the defaults (and ``max_cutoff``). Use it to check that a conclusion does not
-        depend on the range; the defaults are ``beta`` 0.01 to 10 (6 for the shifted and truncated power laws),
-        ``r0`` ``0.01 xmin`` to ``xmax``, ``kappa`` ``0.01 xmin`` (``xmin`` for the truncated power law) to
-        ``1000 xmax``, ``mu`` ``log(xmin) - 5`` to ``log(xmax) + 5`` and ``sigma`` 0.02 to 10. ``r0``, ``kappa`` and
-        ``sigma`` are searched on a log scale, so their lower bound must be positive.
+        ``kappa``. It overrides the defaults (and ``max_cutoff``). Use it to check whether a conclusion depends on the
+        range. The default ranges are ``beta`` 0.01 to 10 (6 for the shifted and truncated power laws), ``r0``
+        ``0.01 xmin`` to ``xmax``, ``kappa`` ``0.01 xmin`` (``xmin`` for the truncated power law) to ``1000 xmax``,
+        ``mu`` ``log(xmin) - 5`` to ``log(xmax) + 5`` and ``sigma`` 0.02 to 10. The search for ``r0``, ``kappa`` and
+        ``sigma`` uses a log scale and requires positive lower bounds.
     likelihood : {"grouped", "exact"}, optional
-        ``"grouped"`` (default) maximises the likelihood of the bin counts, whose cost does not grow with the
-        number of values. ``"exact"`` maximises the likelihood of the individual values (the density
-        normalised on ``[xmin, xmax]``); it removes the approximation of the bins but every evaluation
-        passes over all values, so it is slow beyond about 10^5 values, and ``n_gof`` is not available. The
-        two likelihoods are not comparable with each other.
+        ``"grouped"`` (default) maximises the likelihood of the bin counts. Its cost does not grow with the number of
+        values. ``"exact"`` maximises the likelihood of the individual values (the density normalised on
+        ``[xmin, xmax]``). It avoids the binning approximation and does not support ``n_gof``. This mode is slow
+        beyond about 10^5 values because each evaluation passes over all of them. Likelihoods from different modes are
+        incomparable.
     random_state : int, optional
         Seed of the bootstrap. Default 0.
 
@@ -891,9 +891,8 @@ def compare_distance_distributions(
         weights. With False every family is ranked by AIC alone. Default True.
     **kwargs
         Passed to `fit_distance_distribution` (``xmin``, ``xmax``, ``bins``, ``n_bootstrap``, ``n_gof``,
-        ``max_cutoff``, ``bounds``, ``likelihood``, ``random_state``). ``n_bootstrap`` defaults to 0 here,
-        because only the criteria are needed. ``bounds`` may name parameters that some families do not have;
-        each family uses the entries that apply to it.
+        ``max_cutoff``, ``bounds``, ``likelihood``, ``random_state``). ``n_bootstrap`` defaults to 0 here because only
+        the criteria are needed. Each family uses only the entries in ``bounds`` for its own parameters.
 
     Returns
     -------

@@ -69,20 +69,20 @@ def jump_lengths_road(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     network:
         A prepared `fastmob.network.RoadNetwork`.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     snap_max_distance_m:
-        Maximum distance (metres) to snap a stop to the network; farther
-        stops fall back to Haversine entirely for any jump touching them.
+        Maximum distance (metres) to snap a stop to the network. Any jump that touches a farther stop uses Haversine
+        for the entire jump.
 
     Returns
     -------
@@ -149,15 +149,15 @@ def radius_of_gyration_road(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     network:
         A prepared `fastmob.network.RoadNetwork`.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     snap_max_distance_m:
         Maximum distance (metres) to snap a stop to the network.
 

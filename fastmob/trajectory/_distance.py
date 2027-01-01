@@ -108,38 +108,32 @@ def trajectory_distance(
     Parameters
     ----------
     traj_a
-        Trajectory dataframes; any Narwhals-compatible eager backend, or a
-        ``TrajDataFrame``.
+        Trajectory dataframes in any Narwhals-compatible eager backend, or a ``TrajDataFrame``.
     traj_b
-        Trajectory dataframes; any Narwhals-compatible eager backend, or a
-        ``TrajDataFrame``.
+        Trajectory dataframes in any Narwhals-compatible eager backend, or a ``TrajDataFrame``.
     method:
-        ``"dtw"``, ``"frechet"``, or ``"hausdorff"`` return a distance in km
-        (``0`` = identical shape); ``"lcss"`` returns a similarity in
-        ``[0, 1]`` (``1`` = identical shape).
+        ``"dtw"``, ``"frechet"``, or ``"hausdorff"`` return a distance in km (``0`` = identical shape). ``"lcss"``
+        returns a similarity in ``[0, 1]`` (``1`` = identical shape).
     datetime_col_a
-        Explicit column overrides for `traj_a`; auto-detected when None.
+        Explicit column overrides for `traj_a`. The function detects the columns when passed None.
     lat_col_a
-        Explicit column overrides for `traj_a`; auto-detected when None.
+        Explicit column overrides for `traj_a`. The function detects the columns when passed None.
     lng_col_a
-        Explicit column overrides for `traj_a`; auto-detected when None.
+        Explicit column overrides for `traj_a`. The function detects the columns when passed None.
     uid_col_a
-        Explicit column overrides for `traj_a`; auto-detected when None.
+        Explicit column overrides for `traj_a`. The function detects the columns when passed None.
     datetime_col_b
-        Explicit column overrides for `traj_b`; auto-detected when None.
+        Explicit column overrides for `traj_b`. The function detects the columns when passed None.
     lat_col_b
-        Explicit column overrides for `traj_b`; auto-detected when None.
+        Explicit column overrides for `traj_b`. The function detects the columns when passed None.
     lng_col_b
-        Explicit column overrides for `traj_b`; auto-detected when None.
+        Explicit column overrides for `traj_b`. The function detects the columns when passed None.
     uid_col_b
-        Explicit column overrides for `traj_b`; auto-detected when None.
+        Explicit column overrides for `traj_b`. The function detects the columns when passed None.
     **method_kwargs:
-        Method-specific parameters, forwarded to the matching
-        ``DISTANCE_METHODS[method]`` preparer.
+        Method-specific parameters, forwarded to the matching ``DISTANCE_METHODS[method]`` preparer.
 
-        - ``lcss``: ``epsilon_km`` (default ``0.1``) -- two points are
-          considered a match when their haversine distance is within this
-          threshold.
+        - With ``lcss``, points match when their haversine distance is within ``epsilon_km`` (default ``0.1``).
 
     Returns
     -------

@@ -92,7 +92,7 @@ def likelihood_ratio_test(
         The family that extends it. Both must be fitted to the same values with the same ``xmin``, ``xmax``,
         ``bins`` and ``likelihood``.
     n_bootstrap : int, optional
-        Parametric-bootstrap replicates for the p-value; 0 (default) uses the asymptotic mixture. Needs
+        Number of parametric-bootstrap replicates for the p-value. The default of 0 uses the asymptotic mixture. Needs
         ``likelihood="grouped"``.
     random_state : int, optional
         Seed of the bootstrap. Default 0.

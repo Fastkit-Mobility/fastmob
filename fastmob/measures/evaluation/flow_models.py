@@ -76,7 +76,7 @@ def compare_flow_models(observed: Any, models: Mapping[str, Any] | Any, pairs: s
     observed : FlowDataFrame
         Observed flows with ``origin``, ``destination`` and ``flow`` columns.
     models : FlowDataFrame or mapping of str to FlowDataFrame
-        The model flows to score, by name. A single FlowDataFrame is named ``"model"``.
+        The model flows to score, by name. If you pass one FlowDataFrame on its own, its name is ``"model"``.
     pairs : {"catalogue", "union"}, optional
         The pairs on which the scores are computed, as above. Default ``"catalogue"``.
 

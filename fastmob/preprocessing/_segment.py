@@ -59,13 +59,13 @@ def segment_by_angle_change(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     min_angle : float, default 45.0
-        Minimum bearing change, in degrees, between the running reference heading and a point's incoming heading.
+        Minimum change in degrees from the running reference heading to a point's incoming heading.
     min_speed_kmh : float, default 0.0
-        Minimum incoming speed, in km/h, for a point to be evaluated at all.
+        Points must reach this incoming speed in km/h to be evaluated.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -93,11 +93,11 @@ def segment_by_observation_gap(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     gap_s : float, default 3600.0
-        Time gap, in seconds, above which a new segment starts.
+        Start a new segment when the time gap exceeds this many seconds.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -128,16 +128,16 @@ def segment_by_speed(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     speed_kmh : float, default 0.0
-        Lower speed bound, in km/h, of a moving point.
+        Lower speed bound for a moving point in km/h.
     max_speed_kmh : float, default inf
-        Upper speed bound, in km/h, of a moving point.
+        Upper speed bound for a moving point in km/h.
     duration_s : float, default 300.0
-        Minimum duration, in seconds, a non-moving run must span to bracket a new segment; shorter runs are folded
-        into the surrounding segment.
+        A non-moving run must last at least this many seconds to bracket a new segment. Shorter runs become part of
+        the surrounding segment.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -161,7 +161,7 @@ def segment_by_stop(
     lng_col: str | None = None,
     uid_col: str | None = None,
 ) -> Any:
-    """Add ``segment_id``, giving each detected stop its own segment between the moving segments around it.
+    """Add ``segment_id``. Each detected stop gets its own segment between the moving segments around it.
 
     The stop parameters match `stay_locations`; ``min_speed_kmh=None`` disables end-trimming. Same as
     ``segment(traj, method="stop", ...)``.
@@ -169,17 +169,17 @@ def segment_by_stop(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     stop_radius_km : float, default 0.2
         Radius, in km, within which points count as one stop.
     minutes_for_a_stop : float, default 20.0
-        Minimum dwell, in minutes, to call a stop.
+        Minimum dwell time in minutes for a stop.
     no_data_for_minutes : float, default 1e12
-        Observation gap, in minutes, that ends a stop.
+        An observation gap of this many minutes ends a stop.
     min_speed_kmh : float or None, default None
-        Speed, in km/h, used to trim the ends of a stop; ``None`` disables trimming.
+        Speed threshold in km/h for trimming the ends of a stop. Set to ``None`` to disable trimming.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -213,11 +213,11 @@ def segment_by_value_change(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     col_name : str
         Column whose changes between consecutive rows start a new segment.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -253,11 +253,11 @@ def segment_by_temporal(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     mode : {"hour", "day", "week", "month", "year"}, default "day"
-        Calendar unit whose boundaries start a new segment; weeks start on Monday.
+        Calendar unit whose boundaries start a new segment. Weeks start on Monday.
     datetime_col, lat_col, lng_col, uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
 
     Returns
     -------
@@ -400,52 +400,43 @@ def segment(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     method:
         Name of the segmentation algorithm to run. One of
         ``"angle_change"``, ``"observation_gap"``, ``"speed"``, ``"stop"``,
         ``"value_change"`` (default), or ``"temporal"``.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     **method_kwargs:
-        Method-specific parameters. Keywords that the chosen method does not
-        take are ignored. Each method is also available as its own function
-        (``segment_by_angle_change``, ``segment_by_observation_gap``,
-        ``segment_by_speed``, ``segment_by_stop``, ``segment_by_value_change``
-        and ``segment_by_temporal``) in this module.
+        Method-specific parameters. The chosen method ignores keywords it does not accept. Each method is also
+        available as its own function (``segment_by_angle_change``, ``segment_by_observation_gap``,
+        ``segment_by_speed``, ``segment_by_stop``, ``segment_by_value_change`` and ``segment_by_temporal``) in this
+        module.
 
-        - ``angle_change``: ``min_angle`` (default ``45.0``) — minimum
-          bearing change, in degrees, between the running reference heading
-          and a point's incoming heading required to start a new segment;
-          ``min_speed_kmh`` (default ``0.0``) — minimum incoming speed, in
-          km/h, for a point to be evaluated at all.
-        - ``observation_gap``: ``gap_s`` (default ``3600.0``) — time gap, in
-          seconds, above which a new segment starts.
-        - ``speed``: ``speed_kmh`` (default ``0.0``) and ``max_speed_kmh``
-          (default ``inf``) — a point is "moving" when its incoming speed,
-          in km/h, falls in ``[speed_kmh, max_speed_kmh]``; ``duration_s``
-          (default ``300.0``) — minimum duration, in seconds, a contiguous
-          non-moving run must span to bracket a new segment (shorter
-          non-moving runs are folded into the surrounding segment).
-        - ``stop``: ``stop_radius_km`` (default ``0.2``), ``minutes_for_a_stop``
-          (default ``20.0``), ``no_data_for_minutes`` (default ``1e12``),
-          ``min_speed_kmh`` (default ``None``, disabling end-trimming) — same
-          stop-detection parameters as `stay_locations`; every row inside a
-          detected stop's window becomes its own segment, bracketed by the
-          moving segments before and after it.
-        - ``value_change``: ``col_name`` (required) — name of the column
-          whose consecutive-value changes start a new segment.
-        - ``temporal``: ``mode`` (default ``"day"``) — one of ``"hour"``,
-          ``"day"``, ``"week"``, ``"month"``, ``"year"``; truncates the
-          datetime column to that bucket length and starts a new segment on
-          every bucket change (delegates to the same kernel as
-          ``value_change``).
+        - For ``angle_change``, ``min_angle`` (default ``45.0``) sets the minimum change in degrees from the running
+          reference heading to a point's incoming heading for a new segment. The method evaluates only points with an
+          incoming speed of at least ``min_speed_kmh`` (default ``0.0``) in km/h.
+        - For ``observation_gap``, start a new segment when the time gap exceeds ``gap_s`` (default ``3600.0``) in
+          seconds.
+        - For ``speed``, ``speed_kmh`` (default ``0.0``) and ``max_speed_kmh`` (default ``inf``) bound the incoming
+          speed for a "moving" point. The speed must fall in ``[speed_kmh, max_speed_kmh]`` in km/h. A contiguous
+          non-moving run must last at least ``duration_s`` (default ``300.0``) seconds to bracket a new segment.
+          Shorter non-moving runs become part of the surrounding segment.
+        - For ``stop``, ``stop_radius_km`` (default ``0.2``), ``minutes_for_a_stop`` (default ``20.0``),
+          ``no_data_for_minutes`` (default ``1e12``), and ``min_speed_kmh`` (default ``None``, disabling end-trimming)
+          work as in `stay_locations`. Every row inside a detected stop's window becomes its own segment, bracketed by
+          the moving segments before and after it.
+        - For ``value_change``, ``col_name`` (required) names the column to check. A change between consecutive values
+          starts a new segment.
+        - For ``temporal``, ``mode`` (default ``"day"``) accepts ``"hour"``, ``"day"``, ``"week"``, ``"month"``, or
+          ``"year"``. The method truncates the datetime column to that bucket length and uses the same kernel as
+          ``value_change`` to start a new segment on every bucket change.
 
     Returns
     -------

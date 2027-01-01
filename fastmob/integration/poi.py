@@ -55,15 +55,14 @@ def join_with_pois(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     pois_df:
-        Points of interest; any Narwhals-compatible eager backend, with
-        `poi_lat_col`/`poi_lng_col` columns and, unless overridden,
-        `poi_id_col`/`poi_name_col` columns.
+        Points of interest in any Narwhals-compatible eager backend. It needs the `poi_lat_col`/`poi_lng_col`
+        columns and, unless you override the names, the `poi_id_col`/`poi_name_col` columns.
     lat_col
-        Explicit trajectory column overrides; auto-detected when None.
+        Explicit trajectory column overrides. The function detects the columns when the overrides are None.
     lng_col
-        Explicit trajectory column overrides; auto-detected when None.
+        Explicit trajectory column overrides. The function detects the columns when the overrides are None.
     poi_lat_col
         Column names on `pois_df`.
     poi_lng_col

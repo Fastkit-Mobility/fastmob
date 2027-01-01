@@ -21,7 +21,7 @@ def snap_locations_to_graph(
         Graph nodes with columns ``node_idx``, ``lat``, ``lng`` (as returned
         by `fastmob.network.builder.fetch_road_network` / `fetch_rail_network`).
     max_distance_m:
-        Maximum snap distance; farther rows are reported unsnapped.
+        Maximum snap distance. The result reports farther rows as unsnapped.
     lat_col
         Column names on ``tessellation_df``.
     lng_col
@@ -30,8 +30,8 @@ def snap_locations_to_graph(
     Returns
     -------
     pyarrow.Int64Array
-        int64 array aligned 1:1 with ``tessellation_df`` rows; ``-1`` when
-        the nearest node is farther than ``max_distance_m`` (unsnapped).
+        int64 array aligned 1:1 with ``tessellation_df`` rows. The value is ``-1`` when the nearest node is farther
+        than ``max_distance_m`` (unsnapped).
     """
     nodes = nw.from_native(nodes_df, eager_only=True)
     tess = nw.from_native(tessellation_df, eager_only=True)

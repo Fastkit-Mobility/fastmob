@@ -102,7 +102,7 @@ tiler.register_tiler("voronoi", VoronoiTessellationTiler())
 
 
 class SquaredTessellationTiler(TessellationTiler):
-    """Build a square grid over a base shape."""
+    """Build a square grid over the input geometry."""
 
     def __call__(
         self,
@@ -177,7 +177,7 @@ tiler.register_tiler("squared", SquaredTessellationTiler())
 
 
 class H3TessellationTiler(TessellationTiler):
-    """Build an H3 hexagonal tessellation over a base shape."""
+    """Build an H3 hexagonal tessellation over the input geometry."""
 
     def __call__(
         self,

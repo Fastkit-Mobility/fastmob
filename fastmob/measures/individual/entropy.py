@@ -55,8 +55,8 @@ def trajectory_entropy(
     location_id_col : str or None, optional
         Column name for the location ID. Auto-detected if None.
     timestamp_col : str or None, optional
-        Column name for ordering visits. Auto-detected if None; when no
-        timestamp column is found the row order is preserved.
+        Column name for ordering visits. The function detects the column if passed None. Without a timestamp column
+        it preserves row order.
     normalized : bool, optional
         When True (default), divide raw entropy by ``log2(n)`` and clip to
         ``[0, 1]``. When False, return raw Kontoyiannis bits.

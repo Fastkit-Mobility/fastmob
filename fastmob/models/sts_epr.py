@@ -142,9 +142,9 @@ class STS_epr:
         social_graph : ``"random"`` or list of (uid, uid) tuples, optional
             Social network for the agents.
 
-            - ``"random"`` — a random geometric graph is generated automatically.
-            - A list of ``(uid_a, uid_b)`` edge tuples — the number of agents is
-              inferred from the unique node set.
+            - With ``"random"``, the model generates a random geometric graph automatically.
+            - With a list of ``(uid_a, uid_b)`` edge tuples, the number of distinct nodes determines the number of
+              agents.
 
             The default is ``"random"``.
         n_agents : int, optional

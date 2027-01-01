@@ -64,21 +64,21 @@ def interpolate_at(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     at:
-        A single timestamp-like, or a sequence of timestamp-likes. Every
-        user is queried at every timestamp in `at`.
+        A timestamp-like value or a sequence of timestamp-like values. For each user, the function queries all
+        timestamps in `at`.
     method:
-        ``"linear"`` (default) interpolates position between the two
-        surrounding points; ``"nearest"`` returns the closer of the two.
+        ``"linear"`` (default) interpolates position between the two surrounding points. ``"nearest"`` returns the
+        closer of the two.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     Returns
     -------
     DataFrame

@@ -62,9 +62,8 @@ def od_matrix(
         destination_col]``. Order-insensitive callers (e.g. building a
         ``FlowDataFrame`` for CPC) can pass False to skip that sort.
     weight_col : str or None, optional
-        Numeric column to sum for each pair. If None, count trips instead.
-        Null and NaN weights contribute zero; pairs with only missing weights
-        are retained with a sum of zero. The column must have a numeric dtype.
+        Numeric column to sum for each pair. If None, count trips instead. Null and NaN weights contribute zero. The
+        result includes pairs with only missing weights, with a sum of zero. The column must have a numeric dtype.
 
     Returns
     -------
@@ -143,9 +142,9 @@ def od_metrics_per_area(
     Returns
     -------
     pandas or Polars DataFrame
-        DataFrame with columns ``["area_code", "MoveInside", "InComing",
-        "OutGoing", "Total"]``, one row per area, returned in the caller's
-        original backend.
+        DataFrame in the caller's original backend with one row per area and columns
+        ``["area_code", "MoveInside", "InComing",
+        "OutGoing", "Total"]``.
 
     Examples
     --------

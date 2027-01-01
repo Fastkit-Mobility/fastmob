@@ -74,17 +74,17 @@ def join_with_events(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     events_df:
-        Events; any Narwhals-compatible eager backend, with
-        `event_lat_col`/`event_lng_col`/`event_datetime_col` columns and,
-        unless overridden, `event_id_col`/`event_type_col` columns.
+        Events dataframe in any Narwhals-compatible eager backend. It must include
+        `event_lat_col`/`event_lng_col`/`event_datetime_col` columns and, unless overridden,
+        `event_id_col`/`event_type_col` columns.
     lat_col
-        Explicit trajectory column overrides; auto-detected when None.
+        Explicit trajectory column overrides. The function detects the columns when the overrides are None.
     lng_col
-        Explicit trajectory column overrides; auto-detected when None.
+        Explicit trajectory column overrides. The function detects the columns when the overrides are None.
     datetime_col
-        Explicit trajectory column overrides; auto-detected when None.
+        Explicit trajectory column overrides. The function detects the columns when the overrides are None.
     time_window_s:
         Symmetric time window (seconds) around each trajectory point's
         timestamp to search for a matching event.

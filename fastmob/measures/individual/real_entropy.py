@@ -41,10 +41,8 @@ def real_entropy(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime and location-ID columns.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime and
+        location-ID columns. Without a user-ID column, the whole frame represents one individual.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     location_id_col : str or None, optional

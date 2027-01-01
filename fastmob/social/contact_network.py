@@ -65,7 +65,7 @@ def graph_from_edges(node_count: int, edges: Iterable[tuple[int, int]]) -> Netwo
     Parameters
     ----------
     node_count : int
-        Number of nodes; nodes are the integers ``0`` to ``node_count - 1``.
+        Number of nodes, indexed from ``0`` to ``node_count - 1``.
     edges : iterable of (int, int)
         Undirected edges. Self-loops are dropped and duplicate edges (in either direction) are merged.
 
@@ -96,11 +96,11 @@ def co_presence_graph_from_staypoints(
     Parameters
     ----------
     staypoints : Staypoints
-        Stays that carry a global ``location_id``.
+        Stays with a global ``location_id``.
     locations : Locations
         The global location catalogue.
     min_minutes_for_encounter : int, optional
-        Minimum time overlap, in minutes, for two users to count as in contact on a day. Default 5.
+        Minimum overlap in minutes for two users to count as in contact on a day. Default 5.
 
     Returns
     -------
@@ -129,7 +129,7 @@ def clustering_coefficients(graph: NetworkGraph) -> np.ndarray:
     Parameters
     ----------
     graph : NetworkGraph
-        An undirected graph, for example ``contact_network.graph``.
+        An undirected graph such as ``contact_network.graph``.
 
     Returns
     -------
@@ -164,12 +164,12 @@ def topological_overlap(graph: NetworkGraph) -> np.ndarray:
 
 
 def degree_preserving_random_graph(degrees: np.ndarray, *, seed: int = 42) -> NetworkGraph:
-    """Sample a random graph whose node degrees match the given degrees in expectation (Chung-Lu model).
+    """Sample a random graph whose expected node degrees match the target degrees (Chung-Lu model).
 
     Parameters
     ----------
     degrees : numpy.ndarray
-        Target degree of each node; its length is the number of nodes.
+        Target degree of each node. The length equals the number of nodes.
     seed : int, optional
         Random seed. Default 42.
 
@@ -241,8 +241,8 @@ def distribution_summary(values: np.ndarray) -> dict[str, float | int | None]:
     Returns
     -------
     dict
-        ``count``, ``mean``, ``median``, ``std``, ``p10`` and ``p90``; the statistics are ``None`` when no
-        finite value remains.
+        ``count``, ``mean``, ``median``, ``std``, ``p10`` and ``p90``. The statistics are ``None`` when no finite
+        value remains.
     """
     values = np.asarray(values, dtype=float)
     values = values[np.isfinite(values)]
@@ -264,14 +264,14 @@ def safe_wasserstein(left: np.ndarray, right: np.ndarray) -> float | None:
     Parameters
     ----------
     left : numpy.ndarray
-        The two samples.
+        Input sample.
     right : numpy.ndarray
-        The two samples.
+        Input sample.
 
     Returns
     -------
     float or None
-        The distance in the units of the values, or ``None`` if it is NaN (for example for an empty sample).
+        The distance in the units of the values. A NaN distance yields ``None``, as can happen with an empty sample.
     """
     value = wasserstein_distance(left, right)
     return None if math.isnan(value) else value

@@ -32,7 +32,7 @@ def r_squared(true, pred) -> float:
     Returns
     -------
     float
-        R² score. Best possible value is 1.0; can be negative.
+        R² score. The best possible value is 1.0, and negative scores are possible.
 
     Examples
     --------
@@ -64,7 +64,7 @@ def mse(true, pred) -> float:
     Returns
     -------
     float
-        Non-negative MSE; 0.0 is the best possible value.
+        Non-negative MSE with a best possible value of 0.0.
 
     Examples
     --------
@@ -92,7 +92,7 @@ def rmse(true, pred) -> float:
     Returns
     -------
     float
-        Non-negative RMSE; 0.0 is the best possible value.
+        Non-negative RMSE with a best possible value of 0.0.
 
     Examples
     --------
@@ -118,7 +118,7 @@ def nrmse(true, pred) -> float:
     Returns
     -------
     float
-        Non-negative NRMSE; 0.0 is the best possible value.
+        Non-negative NRMSE with a best possible value of 0.0.
 
     Examples
     --------

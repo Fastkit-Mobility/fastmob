@@ -304,33 +304,28 @@ def intermittance_and_degree_of_return(
     cold_start_strategy : str, optional
         How to initialize "known" places.
 
-        * ``"frequency"`` — locations visited at or above mean frequency (×0.8).
-        * ``"baseline"`` — Papandrea et al. Algorithm 1: k-means (k=3) on the
-          per-location relevance score ``R_u = d_visit / d_total``; MVP cluster
-          (most frequently visited) is pre-labelled as known. Requires a datetime
-          column.
-        * ``"max_frequency"`` — top 10 % by visit count.
-        * ``"suffix"`` — locations whose ID ends with any of ``known_suffixes``.
-        * ``"none"`` — no cold-start; every first visit is an exploration.
+        * ``"frequency"`` selects locations visited at or above mean frequency (×0.8).
+        * ``"baseline"`` uses Papandrea et al. Algorithm 1. It runs k-means (k=3) on the per-location relevance score
+          ``R_u = d_visit / d_total`` and labels the MVP cluster (most frequently visited) as known from the start. It
+          requires a datetime column.
+        * ``"max_frequency"`` selects the top 10 % by visit count.
+        * ``"suffix"`` selects locations whose ID ends with any of ``known_suffixes``.
+        * ``"none"`` skips initialization. Every first visit is an exploration.
     known_suffixes : tuple of str, optional
         Used only when ``cold_start_strategy="suffix"``.
     use_trajectory : bool, optional
-        If True, and both start and end timestamp columns are available, expand
-        each stay into observed 5-minute slices from ``ceil(start, "5min")`` to
-        ``floor(end, "5min")``. Duplicate
+        Set to True to expand stays into observed 5-minute slices when start and end timestamps are available.
+        The slices run from ``ceil(start, "5min")`` to ``floor(end, "5min")``. Duplicate
         ``(user, timestamp)`` slices keep the first input occurrence. If no end
         timestamp column is available, the function falls back to treating each
         input row as one sequence event. If False, each input row is always one
         sequence event.
     impute_gaps : bool, optional
-        If True, and trajectory reconstruction is possible, fill missing
-        5-minute slices between each user's first and last observed slice using
-        per-user anchors inferred from observed locations: hours 2-5 use the
-        most frequent nighttime location, hour 10 uses the most frequent
-        location at 10, and hours 14-16 use the most frequent afternoon
-        location. Missing slices outside those windows, or inside a window with
-        no inferred anchor, remain absent. Ignored when ``use_trajectory=False``
-        or when no end timestamp column is available.
+        If True, fill missing 5-minute slices between each user's first and last observed slice when trajectory
+        reconstruction is possible. The anchors for each user come from their observed locations. Hours 2-5 use the most
+        frequent nighttime location. Hour 10 uses the most frequent location at 10. Hours 14-16 use the most frequent
+        afternoon location. Missing slices outside those windows, or in a window with no inferred anchor, remain
+        absent. Ignored when ``use_trajectory=False`` or when no end timestamp column is available.
 
     Returns
     -------
@@ -527,7 +522,7 @@ def exploration_profiling(
     clustering_method : str, optional
         ``"kmeans"`` for K-Means or ``"gmm"`` for Gaussian Mixture Model.
     random_seed : int, optional
-        Seed for the clustering algorithm — ensures reproducible results.
+        Seed that makes the clustering algorithm reproducible.
     n_iterations : int, optional
         Maximum iterations for the clustering algorithm.
     impute_gaps : bool, optional
