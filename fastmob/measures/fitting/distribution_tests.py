@@ -8,13 +8,12 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from fastmob.measures.fitting.distance_distribution import (
-    DistributionFit,
+from ._likelihood import (
     _fit_counts,
     _Grid,
-    _starts,
     _to_unconstrained,
 )
+from .distance_distribution import DistributionFit, _starts
 
 # restricted -> general: which parameters of the general family sit on the boundary when it reduces to the restricted one
 _NESTED = {
@@ -61,6 +60,7 @@ def _same_data(a: DistributionFit, b: DistributionFit) -> None:
         or len(a.counts) != len(b.counts)
         or a.likelihood != b.likelihood
         or not np.array_equal(a.counts, b.counts)
+        or (a.likelihood == "exact" and not np.array_equal(a.values, b.values))
     ):
         raise ValueError("The fits must be of the same values on the same range, bins and likelihood")
 

@@ -461,7 +461,9 @@ def _run_all(tdf: skmob.TrajDataFrame, out_dir: Path) -> None:
 
     print("    stay_locations_count.json + cluster_count.json")
     try:
-        stops = skmob_detection.stay_locations(tdf, spatial_radius_km=0.2, minutes_for_a_stop=20.0)
+        stops = (getattr(skmob_detection, "stay_locations", None) or skmob_detection.stops)(
+            tdf, spatial_radius_km=0.2, minutes_for_a_stop=20.0
+        )
         _save_count(len(stops), out_dir / "stay_locations_count.json")
         try:
             clustered = skmob_clustering.cluster(stops, cluster_radius_km=0.1)

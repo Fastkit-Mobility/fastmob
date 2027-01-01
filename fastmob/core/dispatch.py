@@ -20,3 +20,6 @@ class TrajectoryDispatcher:
         """Returns the fully merged operations dictionary safely."""
         key = self.get_backend_key(df)
         return self.dispatch.get(key, self.dispatch["numpy"])
+
+
+DATA_EXTRACTOR = TrajectoryDispatcher(arrow_ops={}, numpy_ops={})

@@ -359,6 +359,10 @@ def test_location_frequency_matches_skmob(comparison_skmob):
     # Build comparable dicts: {uid: {(lat, lng): count}}.
     skmob_dict: dict = {}
     skmob_result = skmob_result.reset_index()
+    if "uid" not in skmob_result and fastmob_input.uid.nunique() == 1:
+        # skmob 1.2 returns the normalized series under its input name for one user.
+        skmob_result["uid"] = fastmob_input.uid.iloc[0]
+        skmob_result = skmob_result.rename(columns={"datetime": "location_frequency"})
     for _, row in skmob_result.iterrows():
         uid = row["uid"]
         loc = (row["lat"], row["lng"])

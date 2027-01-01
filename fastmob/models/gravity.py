@@ -10,6 +10,7 @@ import pyarrow.compute as pc
 
 from fastmob import _core
 from fastmob.core import FlowDataFrame, Locations
+from fastmob.utils import haversine
 
 FLOW = "flow"
 RELEVANCE = "relevance"
@@ -53,8 +54,6 @@ class _PoissonResults:
 
 
 _COV_TYPES = ("nonrobust", "HC0", "HC1")
-# Mean Earth radius in km; keep in sync with `EARTH_RADIUS_KM` in fastmob-core/src/utils/haversine.rs.
-_EARTH_RADIUS_KM = 6371.0088
 
 
 def _resolve_cov_type(robust, cov_type):
@@ -439,11 +438,15 @@ class Gravity:
             probability_values = np.asarray(values, dtype=float)
             quantities = np.zeros_like(probability_values)
             outflow_values = np.asarray(tot_outflows, dtype=np.int64)
-            for origin in np.unique(origin_values):
-                mask = origin_values == origin
-                quantities[mask] = rng.multinomial(
-                    int(outflow_values[origin]),
-                    probability_values[mask] / probability_values[mask].sum(),
+            order = np.argsort(origin_values, kind="stable")
+            origins_sorted = origin_values[order]
+            starts = np.flatnonzero(np.diff(origins_sorted)) + 1
+            for rows in np.split(order, starts):
+                if not rows.size:
+                    continue
+                probabilities = probability_values[rows]
+                quantities[rows] = rng.multinomial(
+                    int(outflow_values[origin_values[rows[0]]]), probabilities / probabilities.sum()
                 )
             values = nw.new_series("flow", quantities, backend=prepared.frame.implementation).to_arrow()
         ids_arrow = pa.array(prepared.location_ids().to_arrow())
@@ -457,7 +460,6 @@ class Gravity:
         ).to_native()
         return FlowDataFrame(frame, locations=locations, tile_id=locations.location_id_col)
 
-    # TODO(cleanup): fit() calls the Rust haversine once per observed pair from a Python loop; batch all pairs in one call.
     def fit(
         self,
         flow_df,
@@ -623,22 +625,32 @@ class Gravity:
         self.weights = np.asarray(prepared.values(destination_relevance_column or relevance_column), dtype=float)
         self.origin_weights = np.asarray(prepared.values(origin_relevance_column or relevance_column), dtype=float)
         self.tileid2index = {tileid: i for i, tileid in enumerate(prepared.location_ids().to_list())}
-        self.X, self.y, self._pairs = [], [], []
 
-        for flow_example in frame.iter_rows(named=True):
-            self._update_training_set(flow_example, origin_col, destination_col, flow_col)
-        if not self._pairs:
+        def indices(column):
+            return np.fromiter(
+                (self.tileid2index.get(value, -1) for value in frame.get_column(column).to_list()), dtype=np.intp
+            )
+
+        origin, destination = indices(origin_col), indices(destination_col)
+        rows = np.flatnonzero((origin >= 0) & (destination >= 0) & (origin != destination))
+        origin, destination = origin[rows], destination[rows]
+        keep = self.weights[destination] > 0
+        if not singly:
+            keep &= self.origin_weights[origin] > 0
+        design, valid = self._design_rows(origin[keep], destination[keep])
+        origin, destination = origin[keep][valid], destination[keep][valid]
+        if not len(origin):
             raise ValueError("flow_df has no usable origin-destination pair to fit")
-
-        design = np.asarray(self.X, dtype=float)
-        response = np.asarray(self.y, dtype=float)
-        origin = np.asarray([pair[0] for pair in self._pairs])
+        response = np.asarray(frame.get_column(flow_col).to_numpy()[rows[keep][valid]], dtype=float)
+        if not np.isfinite(response).all() or (response < 0).any():
+            raise ValueError("flows must be finite and nonnegative")
         if include_zeros:
-            extra, extra_origin = self._zero_rows()
-            if len(extra):
-                design = np.vstack([design, extra])
-                response = np.concatenate([response, np.zeros(len(extra))])
-                origin = np.concatenate([origin, extra_origin])
+            blocks = list(self._zero_rows(origin, destination))
+            if blocks:
+                design = np.vstack([design, *(x for x, _ in blocks)])
+                origin = np.concatenate([origin, *(o for _, o in blocks)])
+                response = np.pad(response, (0, len(origin) - len(response)))
+                del blocks
         if singly:
             results = _concentrated_poisson(design, response, origin, cov)
             self._store_fit(results, cov)
@@ -666,27 +678,30 @@ class Gravity:
             self._origin_exp = results.params[1]
             self._destination_exp = results.params[2]
             self._deterrence_func_args = [results.params[3]]
-        del self.X
-        del self.y
-        del self._pairs
 
-    def _zero_rows(self):
-        """Design rows of the pairs with no observed flow, among origins that have at least one."""
+    def _zero_rows(self, origins, destinations):
+        """Generate missing pairs for active origins in bounded blocks."""
         n = len(self.weights)
-        seen = np.asarray(self._pairs)
-        missing = np.ones((n, n), dtype=bool)
-        missing[seen[:, 0], seen[:, 1]] = False
-        np.fill_diagonal(missing, False)
-        has_flow = np.zeros(n, dtype=bool)
-        has_flow[seen[:, 0]] = True
-        missing &= has_flow[:, None] & (self.weights > 0)[None, :]
-        if self._gravity_type == "globally constrained":
-            missing &= (self.origin_weights > 0)[:, None]
-        origin, destination = np.nonzero(missing)
-        lat1, lng1 = np.radians(self.lats_lngs[origin]).T
-        lat2, lng2 = np.radians(self.lats_lngs[destination]).T
-        a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lng2 - lng1) / 2) ** 2
-        distance = 2.0 * _EARTH_RADIUS_KM * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
+        order = np.argsort(origins, kind="stable")
+        active, starts = np.unique(origins[order], return_index=True)
+        stops = np.r_[starts[1:], len(order)]
+        batch = max(1, 262144 // n)
+        eligible = self.weights > 0
+        for start in range(0, len(active), batch):
+            users = active[start : start + batch]
+            missing = np.broadcast_to(eligible, (len(users), n)).copy()
+            missing[np.arange(len(users)), users] = False
+            for i, j in enumerate(range(start, start + len(users))):
+                missing[i, destinations[order[starts[j] : stops[j]]]] = False
+            local, destination = np.nonzero(missing)
+            origin = users[local]
+            design, keep = self._design_rows(origin, destination)
+            if len(design):
+                yield design, origin[keep]
+
+    def _design_rows(self, origin, destination):
+        """Use identical vectorized distances for observed and missing pairs."""
+        distance = haversine(*self.lats_lngs[origin].T, *self.lats_lngs[destination].T, unit="km")
         keep = distance > 0
         origin, destination, distance = origin[keep], destination[keep], distance[keep]
         distance_term = -distance if self._deterrence_func_type == "exponential" else np.log(distance)
@@ -696,9 +711,9 @@ class Gravity:
                 np.column_stack(
                     [np.ones(len(origin)), np.log(self.origin_weights[origin]), destination_term, distance_term]
                 ),
-                origin,
+                keep,
             )
-        return np.column_stack([destination_term, distance_term]), origin
+        return np.column_stack([destination_term, distance_term]), keep
 
     def _store_fit(self, results, cov_type):
         """Keep the summary table and the fit statistics of the Poisson regression."""
@@ -769,29 +784,3 @@ class Gravity:
         if not hasattr(self, "_fit_statistics"):
             raise RuntimeError("Call fit() before fit_statistics()")
         return self._fit_statistics
-
-    def _update_training_set(self, flow_example, origin_col, destination_col, flow_col):
-        id_origin = flow_example[origin_col]
-        id_destination = flow_example[destination_col]
-        trips = flow_example[flow_col]
-        if id_origin == id_destination:
-            return
-        try:
-            coords_origin = self.lats_lngs[self.tileid2index[id_origin]]
-            weight_origin = self.origin_weights[self.tileid2index[id_origin]]
-            coords_destination = self.lats_lngs[self.tileid2index[id_destination]]
-            weight_destination = self.weights[self.tileid2index[id_destination]]
-        except KeyError:
-            return
-        if weight_destination <= 0 or (self._gravity_type == "globally constrained" and weight_origin <= 0):
-            return
-        dist = float(_core.haversine_km(*coords_origin, *coords_destination))
-        if dist <= 0:
-            return
-        distance_term = -dist if self._deterrence_func_type == "exponential" else np.log(dist)
-        if self._gravity_type == "globally constrained":
-            self.X += [[1.0, np.log(weight_origin), np.log(weight_destination), distance_term]]
-        else:  # the origin enters through its own level, see _concentrated_poisson
-            self.X += [[np.log(weight_destination), distance_term]]
-        self.y += [float(trips)]
-        self._pairs.append((self.tileid2index[id_origin], self.tileid2index[id_destination]))

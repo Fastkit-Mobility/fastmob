@@ -6,10 +6,10 @@ use arrow_array::{
 };
 use fastmob_core::measures::individual::motifs::{
     canonical_adjacency_form as core_canonical_adjacency_form,
-    compute_daily_motifs_indexed as core_compute_daily_motifs_indexed,
-    compute_daily_motifs_indexed_joined as core_compute_daily_motifs_indexed_joined,
-    compute_daily_motifs_presorted as core_compute_daily_motifs_presorted,
-    compute_daily_motifs_presorted_joined as core_compute_daily_motifs_presorted_joined,
+    compute_daily_motifs_indexed_joined_with_options as core_compute_daily_motifs_indexed_joined,
+    compute_daily_motifs_indexed_with_options as core_compute_daily_motifs_indexed,
+    compute_daily_motifs_presorted_joined_with_options as core_compute_daily_motifs_presorted_joined,
+    compute_daily_motifs_presorted_with_options as core_compute_daily_motifs_presorted,
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -337,6 +337,7 @@ pub fn daily_motifs_indexed<'py>(
             index_values,
             end_values,
             home_purpose_code,
+            Default::default(),
         )
     });
     motif_result(result)
@@ -371,6 +372,7 @@ pub fn daily_motifs_presorted<'py>(
             duration_values,
             end_values,
             home_purpose_code,
+            Default::default(),
         )
     });
     motif_result(result)
@@ -448,6 +450,7 @@ pub fn daily_motifs_indexed_joined<'py>(
             home_purpose_code,
             &lookup,
             unmatched_purpose_code,
+            Default::default(),
         )
     });
     motif_result(result)
@@ -488,6 +491,7 @@ pub fn daily_motifs_presorted_joined<'py>(
             home_purpose_code,
             &lookup,
             unmatched_purpose_code,
+            Default::default(),
         )
     });
     motif_result(result)

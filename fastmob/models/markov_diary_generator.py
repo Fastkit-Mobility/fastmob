@@ -8,6 +8,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from fastmob import _core
+from fastmob.utils._time import unix_seconds
 
 DATETIME = "datetime"
 UID = "uid"
@@ -177,7 +178,7 @@ class MarkovDiaryGenerator:
         # When unfitted, pass cdf_matrix=None so the Rust core builds a home-only
         # CDF sized for this generator's granularity (agent stays home all day).
         seed = int(random_state) if random_state is not None else secrets.randbits(31)
-        start_ts = int(start_date.timestamp())
+        start_ts = int(unix_seconds(start_date))
         ts_arr, locs_arr, starts, ends = _core.markov_diary_batch_generate_arrow(
             self._cdf_matrix_flat, diary_length, start_ts, 1, seed, self._slots_per_day
         )

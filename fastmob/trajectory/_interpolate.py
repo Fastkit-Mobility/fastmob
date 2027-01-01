@@ -10,7 +10,7 @@ from fastmob._core import (
     interpolate_trajectory_presorted,
 )
 from fastmob.core.base import unwrap_native
-from fastmob.core.dispatch import TrajectoryDispatcher
+from fastmob.core.dispatch import DATA_EXTRACTOR
 from fastmob.utils._common import (
     _as_arrow,
     _build_user_ranges_auto,
@@ -25,8 +25,6 @@ from fastmob.utils._common import (
 # Bare extractor supplies numeric timestamps to the interpolation kernel.
 # Ordering receives the original Arrow timestamp array separately. lat/lng go
 # to Arrow unconditionally.
-# TODO(cleanup): identical empty dispatcher is copied in several modules; share one helper from fastmob.core.dispatch.
-_TIMESTAMP_EXTRACTOR = TrajectoryDispatcher(arrow_ops={}, numpy_ops={})
 
 
 def _prepare_linear(**_: Any) -> tuple[str, dict]:
@@ -72,7 +70,6 @@ INTERPOLATE_METHODS: dict[str, Callable[..., tuple[str, dict]]] = {
 def interpolate(
     traj: Any,
     method: str = "linear",
-    # TODO(cleanup): validate sampling_rate_s > 0 (not checked here or in Rust).
     sampling_rate_s: float = 3600.0,
     *,
     datetime_col: str | None = None,
@@ -175,7 +172,7 @@ def interpolate(
     lngs_data = df.get_column(lng_col).to_arrow()
     timestamps = _extract_timestamps(df, datetime_col)
     timestamp_arrow = _extract_timestamp_arrow(df, datetime_col)
-    times_data = _TIMESTAMP_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
+    times_data = DATA_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
 
     config = InterpolationConfig(method=method_name, sampling_rate_s=sampling_rate_s, **params)
 

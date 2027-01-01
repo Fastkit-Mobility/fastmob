@@ -140,6 +140,12 @@ def test_home_location_matches_skmob(comparison_skmob):
     for uid in common:
         exp_lat, exp_lng = skmob_dict[uid]
         got_lat, got_lng = fastmob_dict[uid]
+        if _nighttime_is_ambiguous(fastmob_input, uid):
+            rows = fastmob_input[fastmob_input.uid == uid]
+            hours = rows.datetime.dt.hour
+            counts = rows[(hours >= 22) | (hours < 7)].groupby(["lat", "lng"]).size()
+            assert counts[got_lat, got_lng] == counts[exp_lat, exp_lng] == counts.max()
+            continue
         assert abs(got_lat - exp_lat) < 1e-6, f"uid={uid}: lat skmob={exp_lat}, fastmob={got_lat}"
         assert abs(got_lng - exp_lng) < 1e-6, f"uid={uid}: lng skmob={exp_lng}, fastmob={got_lng}"
 

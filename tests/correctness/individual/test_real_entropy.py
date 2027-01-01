@@ -32,17 +32,17 @@ def _kontoyiannis_entropy(sequence: list) -> float:
     if n <= 1:
         return 0.0
 
-    col_max = [1] * n
-    prev_row = [1] * n
-    for i in range(1, n):
-        curr_row = [1] * n
-        for j in range(i + 1, n):
-            if sequence[i - 1] == sequence[j - 1]:
-                curr_row[j] = prev_row[j - 1] + 1
-            col_max[j] = max(col_max[j], curr_row[j])
-        prev_row = curr_row
-
-    return float((n / sum(col_max)) * math.log2(n))
+    # Match only against the completed prefix. The last symbol counts.
+    total = 0
+    for i in range(n):
+        longest = 0
+        for j in range(i):
+            length = 0
+            while j + length < i and i + length < n and sequence[j + length] == sequence[i + length]:
+                length += 1
+            longest = max(longest, length)
+        total += longest + 1
+    return n * math.log2(n) / total
 
 
 def _to_dict(df) -> dict:

@@ -8,6 +8,7 @@ import pyarrow.compute as pc
 
 from fastmob import _core
 from fastmob.core import Locations, TrajDataFrame
+from fastmob.utils._time import unix_seconds
 
 from .markov_diary_generator import MarkovDiaryGenerator
 
@@ -224,8 +225,8 @@ class STS_epr:
         else:
             flat_distances = pa.array([], type=pa.float64())
 
-        start_ts = int(start_date.timestamp())
-        end_ts = int(end_date.timestamp())
+        start_ts = int(unix_seconds(start_date))
+        end_ts = int(unix_seconds(end_date))
         total_h = (end_ts - start_ts) // 3600
         indipendency_window_s = int(indipendency_window * 3600)
         dt_update_s = int(dt_update_mobSim * 3600)

@@ -1,6 +1,4 @@
-use fastmob_core::measures::individual::radius_of_gyration::{
-    radius_of_gyration_indexed_impl, radius_of_gyration_presorted_impl,
-};
+use fastmob_core::measures::individual::radius_of_gyration::radius_of_gyration_indexed_impl;
 use numpy::{IntoPyArray, PyArray1};
 use pyo3::prelude::*;
 use pyo3_arrow::PyArray as ArrowPyArray;
@@ -23,8 +21,9 @@ pub fn radius_of_gyration_presorted<'py>(
 ) -> PyResult<PyRogResult<'py>> {
     let (values, validity) =
         run_presorted_coordinate_arrow(py, latitudes, longitudes, ends, |coords, ends| {
-            radius_of_gyration_presorted_impl(coords.latitudes, coords.longitudes, ends)
-        })?;
+            radius_of_gyration_indexed_impl(coords.latitudes, coords.longitudes, None, ends, None)
+        })?
+        .map_err(pyo3::exceptions::PyValueError::new_err)?;
     Ok((arrow_f64_output(py, values)?, validity.into_pyarray(py)))
 }
 
@@ -41,10 +40,11 @@ pub fn radius_of_gyration_indexed<'py>(
             radius_of_gyration_indexed_impl(
                 view.coordinates.latitudes,
                 view.coordinates.longitudes,
-                view.indices,
+                Some(view.indices),
                 view.ends,
                 view.valid_rows,
             )
-        })?;
+        })?
+        .map_err(pyo3::exceptions::PyValueError::new_err)?;
     Ok((arrow_f64_output(py, values)?, validity.into_pyarray(py)))
 }

@@ -97,3 +97,15 @@ def test_matches_movingpandas_reference(movingpandas_reference):
             checked_any = True
 
     assert checked_any, "no users/methods had cached reference data to compare"
+
+
+@pytest.mark.parametrize("query", ["NaT", None, float("nan")])
+def test_invalid_query_time(interpolate_at_tdf, query):
+    with pytest.raises(ValueError, match="valid timestamps"):
+        interpolate_at(interpolate_at_tdf, query)
+
+
+@pytest.mark.parametrize("query", ["2500-01-01", "1500-01-01", "2262-04-11T23:47:16.854775"])
+def test_reject_timestamp_overflow(interpolate_at_tdf, query):
+    with pytest.raises(ValueError, match="valid timestamps"):
+        interpolate_at(interpolate_at_tdf, ["2020-01-01", query])

@@ -8,51 +8,43 @@ added later without changing the public result contract.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from math import cos, exp, inf, pi, sqrt
+from math import exp, inf
 
 import narwhals as nw
 import pyarrow as pa
 
+from fastmob._core import EdgeIndex
 from fastmob.core.base import unwrap_native
 from fastmob.utils._common import UID_CANDIDATES, _detect_trajectory_columns, _pick_existing_column
+from fastmob.utils._time import unix_seconds
 
 
 def _seconds(value) -> float | None:
     if value is None:
         return None
     if hasattr(value, "timestamp"):
-        return float(value.timestamp())
+        return float(unix_seconds(value))
     try:
         return float(value) / (1000.0 if abs(float(value)) > 10_000_000_000 else 1.0)
     except (TypeError, ValueError):
         return None
 
 
-# TODO(cleanup): pure-Python O(fixes x edges) projection that ignores the Rust nearest-neighbour helper; move candidate search to Rust.
-# TODO(cleanup): Other Arrow-only/batching debt: radiation probabilities binding, h3_py latlng_to_h3_numpy, cdr_* and cluster_kmeans/gmm take Python lists.
-def _project(lat: float, lng: float, edge: tuple[int, int, float, float, float, float, float]):
-    """Project a coordinate on one local, endpoint-defined road segment."""
-    start, end, a_lat, a_lng, b_lat, b_lng, length_m = edge
-    scale = cos((a_lat + b_lat) * pi / 360.0)
-    x, y = (lng - a_lng) * 111_320.0 * scale, (lat - a_lat) * 110_540.0
-    dx, dy = (b_lng - a_lng) * 111_320.0 * scale, (b_lat - a_lat) * 110_540.0
-    denom = dx * dx + dy * dy
-    fraction = 0.0 if denom == 0 else min(1.0, max(0.0, (x * dx + y * dy) / denom))
-    p_lat, p_lng = a_lat + fraction * (b_lat - a_lat), a_lng + fraction * (b_lng - a_lng)
-    distance_m = sqrt((x - fraction * dx) ** 2 + (y - fraction * dy) ** 2)
-    return start, end, fraction, p_lat, p_lng, distance_m, length_m
-
-
-def _candidates(lat, lng, edges, radius_m, max_candidates, sigma_m):
+def _candidates(lat, lng, edges, max_candidates, sigma_m):
     if lat is None or lng is None:
         return []
-    result = [_project(float(lat), float(lng), edge) for edge in edges]
-    result = [candidate for candidate in result if candidate[5] <= radius_m]
+    segments, index = edges
+    result = []
+    for i, fraction, distance in index.query(float(lat), float(lng)):
+        start, end, a_lat, a_lng, b_lat, b_lng, length = segments[i]
+        projected_lat = a_lat + fraction * (b_lat - a_lat)
+        projected_lng = a_lng + fraction * (b_lng - a_lng)
+        result.append((start, end, fraction, projected_lat, projected_lng, distance, length))
     result.sort(key=lambda candidate: (candidate[5], candidate[0], candidate[1]))
     return [(candidate, -((candidate[5] / sigma_m) ** 2) / 2.0) for candidate in result[:max_candidates]]
 
 
-def _match_user(rows, edges, network, radius_m, max_candidates, sigma_m, gap_seconds, max_speed_mps):
+def _match_user(rows, edges, network, max_candidates, sigma_m, gap_seconds, max_speed_mps):
     output = {row_index: (None, None, None, None, None, None, "unmatched", None) for row_index, *_ in rows}
     layers, scores, backpointers, row_indices = [], [], [], []
     previous_time = None
@@ -77,7 +69,7 @@ def _match_user(rows, edges, network, radius_m, max_candidates, sigma_m, gap_sec
             )
 
     for row_index, lat, lng, timestamp in rows:
-        current = _candidates(lat, lng, edges, radius_m, max_candidates, sigma_m)
+        current = _candidates(lat, lng, edges, max_candidates, sigma_m)
         time = _seconds(timestamp)
         split = (
             not layers
@@ -225,6 +217,7 @@ def match_trajectory(
         for row in network.edges_df.to_pylist()
         if row["from_node"] in node_coords and row["to_node"] in node_coords
     ]
+    edges = (edges, EdgeIndex([edge[2:6] for edge in edges], candidate_radius_m))
     groups: dict[object, list[tuple[int, object, object, object]]] = {}
     for i, row in enumerate(table.select([lat_col, lng_col, datetime_col]).to_pylist()):
         key = table.column(uid_col)[i].as_py() if uid_col else 0
@@ -236,7 +229,6 @@ def match_trajectory(
                 group,
                 edges,
                 network,
-                candidate_radius_m,
                 max_candidates,
                 gps_sigma_m,
                 gap_seconds,

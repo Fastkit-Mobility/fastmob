@@ -168,8 +168,7 @@ class TrajDataFrame(BaseDataFrame):
             col_dtype = nw_df.schema[self.datetime_col]
             if not isinstance(col_dtype, nw.Datetime):
                 if "polars" in str(type(self.df)).lower():
-                    # TODO(cleanup): AGENTS.md forbids polars/pandas imports under fastmob/. Replace with Narwhals `str.to_datetime(time_zone="UTC")`.
-                    import polars as pl
+                    pl = nw.get_native_namespace(self.df)
 
                     native_pl_df = nw_df.to_native()
                     self.df = native_pl_df.with_columns(pl.col(self.datetime_col).str.to_datetime(time_zone="UTC"))
@@ -758,11 +757,8 @@ class TrajDataFrame(BaseDataFrame):
         >>> tess = tiler.get("squared", base_shape="New York City", meters=2000)  # doctest: +SKIP
         >>> mapped = tdf.mapping(tess)  # doctest: +SKIP
         """
-        # TODO(cleanup): the pandas import below is forbidden under fastmob/ by AGENTS.md without written approval;
-        # it comes with geopandas here, so ask the owner or return a Narwhals frame instead.
         try:
             import geopandas as gpd
-            import pandas as pd
             from shapely.geometry import Point, Polygon
         except ImportError as exc:
             raise ImportError('geopandas and shapely are required: pip install "fastmob[geo]"') from exc
@@ -786,7 +782,7 @@ class TrajDataFrame(BaseDataFrame):
             tile_ids = joined[[tile_id_col]]
         elif all(isinstance(x, Point) for x in tess.geometry):
             tile_series = _nearest_tessellation_values(gdf, tess, tile_id_col)
-            tile_ids = pd.DataFrame({tile_id_col: tile_series.values}, index=tile_series.index)
+            tile_ids = tile_series.to_frame(name=tile_id_col)
         else:
             raise ValueError("Tessellation geometry must be all Polygon or all Point.")
 

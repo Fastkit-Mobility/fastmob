@@ -139,7 +139,21 @@ def test_max_distance_from_home_matches_skmob(comparison_skmob):
 
     common = set(skmob_dict) & set(fastmob_dict)
     assert len(common) > 0
+    from fastmob.measures.individual import home_location
+    from fastmob.utils import haversine
+
+    from tests.correctness.individual.test_home_location import _nighttime_is_ambiguous
+
+    homes = home_location(fastmob_input).set_index("uid")
     for uid in common:
+        if _nighttime_is_ambiguous(fastmob_input, uid):
+            rows = fastmob_input[fastmob_input.uid == uid]
+            home = homes.loc[uid]
+            distances = haversine(
+                rows.lat, rows.lng, np.full(len(rows), home.lat), np.full(len(rows), home.lng), unit="km"
+            )
+            assert fastmob_dict[uid] == pytest.approx(distances.max())
+            continue
         assert abs(skmob_dict[uid] - fastmob_dict[uid]) < skmob_dict[uid] * 1e-5 + 1e-5, (
             f"uid={uid}: skmob={skmob_dict[uid]}, fastmob={fastmob_dict[uid]}"
         )
