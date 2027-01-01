@@ -351,7 +351,7 @@ def rnd(event_graph: RecastEventGraph, *, seed: int = 42) -> RecastEventGraph:
     Returns
     -------
     RecastEventGraph
-        The randomized graph. Its expected degrees equal the original degrees.
+        The randomized graph. Degrees match the originals in expectation and can differ in a sample.
     """
     if not isinstance(event_graph, RecastEventGraph):
         raise TypeError("rnd requires a RecastEventGraph")

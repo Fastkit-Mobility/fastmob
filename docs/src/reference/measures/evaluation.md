@@ -7,7 +7,7 @@ icon: lucide/chart-line
 <!-- api-table:start -->
 | API | Description | Example |
 | --- | --- | --- |
-| [`ComparisonResult`](#fastmob.measures.evaluation.ComparisonResult) | Contains the overall result of `compare_to` and a breakdown by group when grouping is used. |  |
+| [`ComparisonResult`](#fastmob.measures.evaluation.ComparisonResult) | Result of `compare_to` with an overall value. |  |
 | [`common_part_of_commuters`](#fastmob.measures.evaluation.common_part_of_commuters) | Return the common part of commuters (CPC) between observed and predicted flows. | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |
 | [`common_part_of_commuters_distance`](#fastmob.measures.evaluation.common_part_of_commuters_distance) | Compare the trip-distance distributions of two sets of trips (CPCD). | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |
 | [`common_part_of_links`](#fastmob.measures.evaluation.common_part_of_links) | Return the common part of links (CPL) between observed and predicted flows. | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |

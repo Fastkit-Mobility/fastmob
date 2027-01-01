@@ -66,7 +66,7 @@ underlying Arrow-backed event graphs directly.
 
 | API | Description | Example |
 | --- | --- | --- |
-| [`degree_preserving_random_graph`](#fastmob.social.degree_preserving_random_graph) | Sample a random graph whose node degrees match the specified degrees in expectation (Chung-Lu model). | [A random baseline](../../learn/contact-networks.md#a-random-baseline) |
+| [`degree_preserving_random_graph`](#fastmob.social.degree_preserving_random_graph) | Sample a random graph whose expected node degrees match the target degrees (Chung-Lu model). | [A random baseline](../../learn/contact-networks.md#a-random-baseline) |
 | [`random_persistence`](#fastmob.social.random_persistence) | Sample the persistence that edges of a degree-preserving random baseline would have. | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
 | [`rnd`](#fastmob.social.rnd) | Generate one randomized copy of a daily contact graph (the paper's RND null model). | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
 | [`t_rnd`](#fastmob.social.t_rnd) | Generate independent randomized replicas of every daily contact graph (the T-RND null model). | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
@@ -80,7 +80,7 @@ underlying Arrow-backed event graphs directly.
 | [`RecastClass`](#fastmob.social.RecastClass) | Relationship classes defined by RECAST Algorithm 1. |  |
 | [`RecastResult`](#fastmob.social.RecastResult) | Classification arrays aligned one-for-one with aggregate observed edges. |  |
 | [`RecastResult.mask`](#fastmob.social.RecastResult.mask) | Return a boolean array that is true for the contacts classified as `relationship`. |  |
-| [`RecastTemporalGraph`](#fastmob.social.RecastTemporalGraph) | Packed Arrow event graphs with offsets that delimit the edges for each day. |  |
+| [`RecastTemporalGraph`](#fastmob.social.RecastTemporalGraph) | Packed Arrow event graphs with offsets that mark the edges for each day. |  |
 | [`RecastTemporalGraph.event`](#fastmob.social.RecastTemporalGraph.event) | Return the contact graph of time step `index` (one day), raising `IndexError` if out of range. |  |
 | [`RecastEventGraph`](#fastmob.social.RecastEventGraph) | One Arrow-backed, undirected event graph with integer node ids. |  |
 | [`RecastClusteringComparison`](#fastmob.social.RecastClusteringComparison) | Cumulative clustering coefficients for observed G_t and T-RND G^R_t. |  |

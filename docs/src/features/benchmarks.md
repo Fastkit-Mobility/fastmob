@@ -29,7 +29,7 @@ The numbers are environment-specific, so read them as benchmark evidence for the
 | Hardware | Unless stated otherwise, the benchmarks use an Intel Core i7-10700 (16 threads). Preprocessing and SparkMobility use an Intel Xeon Silver 4316 (40 threads), and the next-location suite uses an AMD Ryzen 9 9950X3D. Each figure uses data from only one machine. The raw repository includes results for most suites on the Ryzen and the Xeon as well. |
 | Python | 3.12 for Fastkit-Mobility (3.13 on the Xeon preprocessing run). Each competitor runs in its own environment. Scikit-mobility ran on 3.10 in the privacy suite and on 3.11 elsewhere. |
 | Timing | Average wall-clock time of repeated runs, with data loading excluded. The `jump_lengths` competitors are timed by `hyperfine` with the interpreter start-up and import baseline subtracted. |
-| Memory | Peak resident memory above a load-only baseline. A bar labelled `<0.1 MB` means the method cannot resolve the amount of memory the operation used. |
+| Memory | Peak resident memory above a load-only baseline. A bar labelled `<0.1 MB` means the operation stayed below what the method can resolve. The operation may still have used memory. |
 | Input order | The measures figures use time-sorted input. Preprocessing and SparkMobility use raw (unsorted) input. |
 | Timeouts | 900 s for measures (3,600 s for `uncorrelated_location_entropy`). Preprocessing used 900 s per case (10,800 s for the full-GeoLife run); MovingPandas was rerun with 32,000 s and its Douglas-Peucker simplification still exceeded it. No SparkMobility case timed out. |
 | Datasets | Brightkite (about 4M check-ins; scikit-mobility received 3,999,891 rows, Fastkit-Mobility 4,000,000), GeoLife (24.9M points in full) and YJMob100K (111.5M rows in full). |
