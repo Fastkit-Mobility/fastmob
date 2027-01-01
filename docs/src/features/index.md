@@ -14,7 +14,7 @@ dataframe you already use.
 <a class="feature-card" href="../learn/use-custom-columns-and-dataframe-backends/">
 <img class="feature-card__icon" src="../assets/images/icons/icon-dataframe.svg" alt="">
 <h3>Any dataframe&nbsp;→</h3>
-<p>pandas, Polars and other Narwhals backends in; the same backend out.</p>
+<p>Pass in pandas, Polars or another Narwhals backend and get the same backend back.</p>
 </a>
 <div class="feature-card">
 <img class="feature-card__icon" src="../assets/images/icons/icon-memory.svg" alt="">
@@ -53,7 +53,7 @@ import fastmob as m
 <div class="figure">
 <picture>
 <source media="(max-width: 600px)" srcset="../assets/images/home/home-benchmark-speedup-mobile.png">
-<img src="../assets/images/home/home-benchmark-speedup.png" alt="Bar chart comparing scikit-mobility and fastmob execution time on 4M check-ins for five measures; fastmob is 423x to 2658x faster.">
+<img src="../assets/images/home/home-benchmark-speedup.png" alt="Bar chart comparing scikit-mobility and fastmob execution time on 4M check-ins for five measures. Fastmob is 423x to 2658x faster.">
 </picture>
 </div>
 

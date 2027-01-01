@@ -16,16 +16,16 @@ network-aware measures.
 <div class="figure">
 <img src="../assets/images/learn/learn-thumb-route.png" alt="Illustrative GPS observations offset from a gold matched path on real Beijing road geometry">
 </div>
-<p class="figure-caption">Road geometry from the Beijing OpenStreetMap extract; GPS observations are illustrative. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+<p class="figure-caption">Road geometry from the Beijing OpenStreetMap extract. GPS observations are illustrative. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 
 <div class="figure">
-<img src="../assets/paper/fig-road.svg" alt="Two panels: a contraction hierarchy that adds shortcuts so routes are found quickly, and hidden-Markov-model map matching that picks the most likely road for each GPS fix.">
+<img src="../assets/paper/fig-road.svg" alt="The figure has two panels. The first shows a contraction hierarchy adding shortcuts for faster routing. The second shows a hidden Markov model picking the most likely road for each GPS fix.">
 </div>
 <p class="figure-caption">Fast routing with a contraction hierarchy, and map matching with a hidden Markov model. Figure from the Fastkit-Mobility paper.</p>
 
-Run it on real data in [Road networks: matching, routing and route flows](road-network-analysis.md), which fetches a road network, matches a GPS trace, compares road and straight-line distance and accumulates flows on roads.
+[Road networks: matching, routing and route flows](road-network-analysis.md) uses real data to show how to fetch a road network and match a GPS trace to it. The notebook compares road and straight-line distances and accumulates flows on roads.
 
-Build the graph once and reuse it; do not fetch or prepare it once per trajectory.
+Build and prepare the graph once, then reuse it across trajectories without fetching it again.
 Snapping returns `-1` for a point outside the chosen threshold, and
 network-aware distance measures fall back to Haversine when an endpoint is
 unsnapped or disconnected.

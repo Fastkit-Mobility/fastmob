@@ -14,7 +14,7 @@ Clean, segment, thin and summarise trajectories, detect stops and places, and co
 | [`segment_by_angle_change`](#fastmob.preprocessing.segment_by_angle_change) | Add `segment_id`, starting a segment where the heading turns by at least `min_angle` degrees. |  |
 | [`segment_by_observation_gap`](#fastmob.preprocessing.segment_by_observation_gap) | Add `segment_id`, starting a segment where consecutive observations are more than `gap_s` seconds apart. |  |
 | [`segment_by_speed`](#fastmob.preprocessing.segment_by_speed) | Add `segment_id`, bracketing every non-moving run that lasts at least `duration_s` seconds. |  |
-| [`segment_by_stop`](#fastmob.preprocessing.segment_by_stop) | Add `segment_id`, giving each detected stop its own segment between the moving segments around it. |  |
+| [`segment_by_stop`](#fastmob.preprocessing.segment_by_stop) | Add `segment_id` and assign each detected stop to its own segment between the surrounding movement segments. |  |
 | [`segment_by_temporal`](#fastmob.preprocessing.segment_by_temporal) | Add `segment_id`, starting a segment whenever the datetime crosses an hour, day, week, month or year boundary. |  |
 | [`segment_by_value_change`](#fastmob.preprocessing.segment_by_value_change) | Add `segment_id`, starting a segment wherever the value of `col_name` changes between consecutive rows. |  |
 
@@ -25,7 +25,7 @@ Clean, segment, thin and summarise trajectories, detect stops and places, and co
 | [`stay_locations`](#fastmob.preprocessing.stay_locations) | Detect stay locations (stops) in trajectory data. | [Detect stops](../learn/clean-and-detect-stops.md#detect-stops) |
 | [`cluster`](#fastmob.preprocessing.cluster) | Cluster stop locations with H3 cells and connected components. | [Group stops into locations](../learn/clean-and-detect-stops.md#group-stops-into-locations) |
 | [`identify_locations`](#fastmob.preprocessing.identify_locations) | Label each user's recurring `Locations` as `"home"`, `"work"`, or `"other"`. | [Functional forms](../learn/trajectory-hierarchy.md#functional-forms) |
-| [`create_activity_flag`](#fastmob.preprocessing.create_activity_flag) | Flag each staypoint as a genuine "activity" (vs. a transient stop) by dwell time. | [Functional forms](../learn/trajectory-hierarchy.md#functional-forms) |
+| [`create_activity_flag`](#fastmob.preprocessing.create_activity_flag) | Use dwell time to distinguish activities from transient stops and flag the corresponding staypoints. | [Functional forms](../learn/trajectory-hierarchy.md#functional-forms) |
 
 **Trips and travel modes**
 

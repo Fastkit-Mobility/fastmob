@@ -10,7 +10,7 @@ corresponding trajectory-derived data. Gravity models are fitted with `Gravity.f
 
 For how the estimators work and what to report, see [How the fits work](../learn/fitting-methods.md).
 For end-to-end examples, see [Compare to mobility laws](../learn/compare-to-mobility-laws.md) and the
-[fit and evaluate guide](../learn/fit-and-evaluate.md); the whole cycle on GPS tracks is in [Validate mobility with GeoLife](../learn/validate-mobility-geolife.md).
+[fit and evaluate guide](../learn/fit-and-evaluate.md). For the whole cycle on GPS tracks, see [Validate mobility with GeoLife](../learn/validate-mobility-geolife.md).
 
 ## Catalogue
 

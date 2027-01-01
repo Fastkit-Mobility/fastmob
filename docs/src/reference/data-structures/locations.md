@@ -4,10 +4,9 @@ icon: lucide/map-pinned
 
 # Locations
 
-`Locations` is a catalogue of meaningful places. A catalogue is either
-user-scoped, where a location ID is meaningful only for one user, or global,
-where every user shares the same location IDs. This distinction makes OD and
-collective analysis explicit.
+`Locations` catalogues places used in origin-destination and collective analyses.
+In a user-scoped catalogue, a location ID identifies a place for only one user.
+In a global catalogue, every user shares the same location IDs.
 
 ## Catalogue
 
@@ -24,10 +23,9 @@ collective analysis explicit.
 
 ## Required data
 
-Rows require `location_id`, `center_lat`, and `center_lng`. User-scoped catalogues
-also carry a user-ID column; global catalogues must not. The `scope` and `scheme`
-metadata describe identity and whether IDs came from clustering, H3, or an
-external source.
+Rows require `location_id`, `center_lat`, and `center_lng`. User-scoped catalogues also require a user-ID column, which global
+catalogues must not have. The `scope` and `scheme` metadata describe
+identity and whether IDs came from clustering, H3, or an external source.
 
 These are the default column names; pass `location_id_col`, `center_lat_col`,
 or `center_lng_col` to use other names. If `center_lng` is absent, longitude

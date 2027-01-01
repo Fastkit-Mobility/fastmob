@@ -15,9 +15,9 @@ This page is the short concept version. [How Fastkit-Mobility is fast](../featur
 | User index | The row range of each person in a table grouped by user and sorted by time. |
 
 <div class="figure">
-<img src="../assets/paper/fig-call-path.svg" alt="Six steps from dataframe to result: validate, factorize, user index, Rust kernel, return in the caller's dataframe type.">
+<img src="../assets/paper/fig-call-path.svg" alt="The library takes a dataframe through six steps. It validates columns and factorizes user IDs, then indexes the rows by user. Rust runs the kernel and the library returns the result in the caller's dataframe type.">
 </div>
-<p class="figure-caption">The six steps of every call. Figure from the Fastkit-Mobility paper.</p>
+<p class="figure-caption">Each call follows the six steps shown here. Figure from the Fastkit-Mobility paper.</p>
 
 ## Choices that change your results
 
@@ -25,7 +25,7 @@ This page is the short concept version. [How Fastkit-Mobility is fast](../featur
 | --- | --- |
 | Column names | Standard names (`uid`, `datetime`, `lat`, `lng`) are found automatically; otherwise pass the `*_col` arguments. See [Use your own columns and dataframe library](use-custom-columns-and-dataframe-backends.md). |
 | Sorted input | A table already grouped by user and sorted by time skips a sort inside every call. |
-| Backend | pandas, Polars and PyArrow are supported, and other Narwhals-compatible dataframes where the function allows it. The backend does not change the numbers, only the type of the result. |
+| Backend | The library supports pandas, Polars and PyArrow as well as other Narwhals-compatible dataframes where the function allows them. Changing the backend changes only the result type. The numbers stay the same. |
 
 ## Limits to state in your methods
 

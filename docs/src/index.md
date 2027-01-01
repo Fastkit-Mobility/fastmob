@@ -7,8 +7,9 @@ hide:
 # Mobility analysis, hundreds of times faster
 
 <p class="hero-lead">
-<strong>Fastkit-Mobility</strong> cleans GPS traces, finds stops and trips, and measures how
-people move. Rust does the heavy lifting; you keep your pandas or Polars dataframes.
+<strong>Fastkit-Mobility</strong> cleans GPS traces and finds stops and trips.
+It measures how people move using Rust kernels, and you keep working with your
+pandas or Polars dataframes.
 </p>
 
 <div class="hero-actions">
@@ -21,7 +22,7 @@ people move. Rust does the heavy lifting; you keep your pandas or Polars datafra
 <div class="figure">
 <picture>
 <source media="(max-width: 600px)" srcset="assets/images/home/home-benchmark-speedup-mobile.png">
-<img src="assets/images/home/home-benchmark-speedup.png" alt="Bar chart comparing scikit-mobility and Fastkit-Mobility execution time on 4M check-ins for five measures; Fastkit-Mobility is 423x to 2658x faster.">
+<img src="assets/images/home/home-benchmark-speedup.png" alt="Bar chart comparing scikit-mobility and Fastkit-Mobility execution time on 4M check-ins for five measures. Fastkit-Mobility is 423x to 2658x faster.">
 </picture>
 </div>
 
@@ -30,7 +31,7 @@ people move. Rust does the heavy lifting; you keep your pandas or Polars datafra
 
 <div class="figure">
 <object data="assets/paper/fig-capabilities-links.svg" type="image/svg+xml" aria-label="Map of what Fastkit-Mobility can do. Click a tile to open its guide.">
-<img src="assets/paper/fig-capabilities.png" alt="Ten tiles: preprocessing, individual measures, collective measures, privacy attacks, data generation, daily motifs, mobility laws, social and interest networks, road networks, visualization.">
+<img src="assets/paper/fig-capabilities.png" alt="The figure has ten tiles covering preprocessing, individual measures, collective measures, privacy attacks, data generation, daily motifs, mobility laws, social and interest networks, road networks, visualization.">
 </object>
 </div>
 <p class="figure-caption">Click a tile to open its guide. Figure from the Fastkit-Mobility paper.</p>
@@ -89,8 +90,7 @@ pip install fastmob
 
 ## From raw GPS fixes to tours
 
-Each level of the hierarchy is derived from the one below it with a single
-method call.
+One method call derives each level of the hierarchy from the level below it.
 
 <div class="figure figure--hierarchy">
 <picture>
@@ -104,7 +104,7 @@ method call.
 <div class="figure figure--square">
 <picture>
 <source media="(max-width: 600px)" srcset="assets/images/home/home-geolife-staypoints-triplegs-mobile.png">
-<img src="assets/images/home/home-geolife-staypoints-triplegs.png" alt="One GeoLife user-day: grey position fixes, coloured triplegs between stops, and gold circles at detected staypoints.">
+<img src="assets/images/home/home-geolife-staypoints-triplegs.png" alt="GPS fixes are grey and detected staypoints are gold circles for one GeoLife user-day. Coloured lines show the triplegs between stops.">
 </picture>
 </div>
 <p class="figure-caption">One day of a GeoLife user in Beijing: Fastkit-Mobility turns raw fixes into staypoints and triplegs.</p>
@@ -145,11 +145,10 @@ method call.
 ## Why Fastkit-Mobility
 
 - **Familiar API.** Measure names and signatures follow [scikit-mobility](https://github.com/scikit-mobility/scikit-mobility), so existing code ports easily, and comparison tests check the results.
-- **Any dataframe, no copies.** Narwhals accepts pandas, Polars and other eager backends and returns the same type; Rust kernels read your columns in place.
+- **Dataframes stay in their original backend.** Narwhals accepts pandas, Polars and other eager backends and returns the same type. Rust kernels read columns in place without copying them.
 
-Requires Python 3.9 or later. Prebuilt wheels are available, so no Rust toolchain
-is needed to install; building from source is covered in
-[development setup](about/development.md).
+Requires Python 3.9 or later. You can install prebuilt wheels without a Rust
+toolchain. To build from source, see [development setup](about/development.md).
 
 ## Next steps
 

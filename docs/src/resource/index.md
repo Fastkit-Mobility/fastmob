@@ -30,7 +30,7 @@ Datasets, packages, community and background reading for Fastkit-Mobility.
 </div>
 
 - **[Brightkite](https://snap.stanford.edu/data/loc-brightkite.html)**: about 4.7M location check-ins from a social network (the benchmarks use the first 4M). The workload for the [benchmarks](../features/benchmarks.md).
-- **[GeoLife](https://www.microsoft.com/en-us/research/publication/geolife-gps-trajectory-dataset-user-guide/)**: GPS trajectories of 182 users in Beijing. Read it with `load_geolife_trajectories`; used in the [stay-point notebook](../learn/notebooks/stay-point-detection-geolife.md).
+- **[GeoLife](https://www.microsoft.com/en-us/research/publication/geolife-gps-trajectory-dataset-user-guide/)**: GPS trajectories of 182 users in Beijing. The [stay-point notebook](../learn/notebooks/stay-point-detection-geolife.md) reads it with `load_geolife_trajectories`.
 - **Foursquare NYC and others**: datasets from scikit-mobility, available through `load_dataset`. See the [data reference](../reference/data.md).
 
 Check each dataset's own page for its license and terms of use before redistributing it.

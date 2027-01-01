@@ -29,8 +29,9 @@ compute-intensive work while you work with pandas or Polars.
   <img src="docs/src/assets/images/home/home-geolife-staypoints-triplegs.png" alt="GPS fixes, detected stops and trips for one day of a GeoLife participant in Beijing" width="650">
 </p>
 
-One day of GeoLife GPS data: grey points are GPS fixes, gold circles are detected
-stops (staypoints), and coloured lines show movement between them (triplegs). Follow the [complete GeoLife example](https://fastkit-mobility.github.io/fastmob/learn/notebooks/stay-point-detection-geolife/).
+This map shows one day of GeoLife GPS data. Grey points mark GPS fixes and gold
+circles mark detected stops (staypoints). Coloured lines show movement between
+stops (triplegs). Follow the [complete GeoLife example](https://fastkit-mobility.github.io/fastmob/learn/notebooks/stay-point-detection-geolife/).
 
 ## Try it
 
@@ -40,8 +41,8 @@ Install Fastkit-Mobility and pandas for this example (Python 3.9 or newer):
 pip install fastmob pandas
 ```
 
-Calculate each person's **radius of gyration**: a measure, in kilometres, of
-how widely their observed locations spread around their centre of movement.
+Calculate each person's **radius of gyration** to see how widely their observed
+locations spread around their centre of movement. The result is in kilometres.
 
 ```python
 import pandas as pd
@@ -98,9 +99,8 @@ and [more comparisons](https://fastkit-mobility.github.io/fastmob/features/bench
 </p>
 
 Replay of the `jump_lengths` benchmark on 4 million Brightkite check-ins at 0.25x
-speed (Intel Core i7-10700). The six Fastkit-Mobility measures on the right are
-assembled from separately recorded timings. Rivals are timed with start-up cost
-subtracted.
+speed (Intel Core i7-10700). On the right, the Fastkit-Mobility measures combine timings that were recorded
+separately. Rivals are timed with start-up cost subtracted.
 
 For citing a specific software release, see the [citation guide](https://fastkit-mobility.github.io/fastmob/about/#cite-fastkit-mobility).
 
@@ -108,11 +108,11 @@ For citing a specific software release, see the [citation guide](https://fastkit
 
 - [Guides and tutorials](https://fastkit-mobility.github.io/fastmob/learn/) · [API reference](https://fastkit-mobility.github.io/fastmob/reference/) · [Release notes](https://fastkit-mobility.github.io/fastmob/release_notes/)
 - [Contributing and development setup](docs/CONTRIBUTING.md)
-- [Report an issue](https://github.com/Fastkit-Mobility/fastmob/issues): include package versions, dataframe backend, a minimal example, expected behavior and the full error.
+- [Report an issue](https://github.com/Fastkit-Mobility/fastmob/issues) with your package versions and dataframe backend. Include a minimal example, the expected behavior and the full error.
 
-For a fastmob release, set the version in `fastmob-py/Cargo.toml`, run the
-release checks, and tag the tested commit `fastmob-v<version>` (for example,
-`fastmob-v0.3.4`). Push that tag to trigger the wheel builds and PyPI release.
+For a fastmob release, set the version in `fastmob-py/Cargo.toml` and run the
+release checks. Tag the tested commit `fastmob-v<version>`, such as
+`fastmob-v0.3.4`, and push the tag to trigger the wheel builds and PyPI release.
 Tags named only `v<version>` do not trigger the fastmob release workflow.
 
 ## Status and support

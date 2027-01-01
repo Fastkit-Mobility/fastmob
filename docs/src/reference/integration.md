@@ -13,8 +13,8 @@ summary like the measures under `fastmob.measures`.
 | [`join_with_events`](#fastmob.integration.join_with_events) | Join each trajectory point with the nearest event within a time window. | [Join trajectories to points of interest and events](../learn/road-network-analysis.md#join-trajectories-to-points-of-interest-and-events) |
 <!-- api-table:end -->
 
-POI/event nearest-neighbor lookup runs through FastMOB's native Rust spatial
-kernel; no additional installation is required.
+FastMOB's native Rust spatial kernel finds the nearest POI or event without
+any extra installation.
 
 ```python
 import pandas as pd

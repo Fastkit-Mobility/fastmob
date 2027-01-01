@@ -2,7 +2,7 @@
 
 **Question.** Which measure answers my research question, and what does it mean?
 
-Individual measures describe each person; collective measures describe where and when the whole population moves. To run the individual measures on real data, open [Measure individual mobility](measure-individual-mobility.md).
+Individual measures describe each person, while collective measures describe where and when the whole population moves. To run the individual measures on real data, open [Measure individual mobility](measure-individual-mobility.md).
 
 ## Which measure for which question
 
@@ -25,7 +25,7 @@ Individual measures describe each person; collective measures describe where and
 | Profiles and activities | routiner, scouter and regular profiles (`compute_profiles`, after Amichi et al.); activity distributions, transition matrices and daily activity distributions |
 | Collective | visits per location and per time slot, mean square displacement, location entropies, origin-destination matrices |
 
-The individual and collective measures follow scikit-mobility; the behavioural metrics follow HuMobi.
+The individual and collective measures follow scikit-mobility. The behavioural metrics follow HuMobi.
 
 ## Choosing the input
 

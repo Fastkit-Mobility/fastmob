@@ -4,10 +4,9 @@ Thank you for helping improve Fastkit-Mobility (`fastmob`)! Code, bug reports,
 tests, documentation fixes and benchmark evidence are all welcome, and small,
 focused pull requests are the fastest to review.
 
-This page is the short version. Everything else lives in the
-[**Development guide**](https://fastkit-mobility.github.io/fastmob/about/development/)
-(source: [`docs/src/about/development.md`](src/about/development.md)), which is the
-single place where the details are maintained.
+This page summarises the [**Development guide**](https://fastkit-mobility.github.io/fastmob/about/development/).
+The details are maintained only in that guide
+(source: [`docs/src/about/development.md`](src/about/development.md)).
 
 ## Reporting bugs
 
@@ -35,13 +34,13 @@ a pull request. See [Enhancement requests](src/about/development.md#enhancement-
    [Formatting and linting](src/about/development.md#formatting-and-linting))
 5. **Push and open a pull request** against `main`.
 
-If an AI tool wrote a meaningful part of a commit, add a `Co-Authored-By:` trailer
+If an AI tool wrote a substantive part of a commit, add a `Co-Authored-By:` trailer
 naming it, and review the full diff yourself.
 
 ## Update documentation
 
-Notebooks under `docs/src/` are the source; never edit the generated Markdown or
-`*_files/` folders. See [Update documentation](src/about/development.md#update-documentation)
+Edit the source notebooks under `docs/src/`. Never edit the generated Markdown
+or `*_files/` folders. See [Update documentation](src/about/development.md#update-documentation)
 for page types, build commands and writing rules.
 
 ## Pull request checklist
