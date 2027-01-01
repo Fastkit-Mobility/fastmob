@@ -288,9 +288,19 @@ pull request.
 5. **Let the formatter decide on the lines you touch**, even when it rewrites nearby
    lines. Do not reformat unrelated code in a feature pull request; if a repository-wide
    reformat is needed, send it as its own pull request.
-6. **Docstrings** use the NumPy style and document units, input and output schemas,
+6. **Vale** checks Markdown prose with the organization's rules. The `vale-ai-tells`
+   pre-commit hook checks the files you commit, and the `Vale` workflow checks all tracked
+   Markdown on every pull request:
+
+    ```bash
+    pre-commit run vale-ai-tells --all-files
+    ```
+
+    Fix `docs/API_COVERAGE.md` alerts in the docstrings, then regenerate the file.
+
+7. **Docstrings** use the NumPy style and document units, input and output schemas,
    and optional-extra requirements. Examples in docstrings are executed by the test suite.
-7. **Run CI locally** (needs Docker and [`act`](https://github.com/nektos/act)):
+8. **Run CI locally** (needs Docker and [`act`](https://github.com/nektos/act)):
 
     ```bash
     bash scripts/act_test.sh
