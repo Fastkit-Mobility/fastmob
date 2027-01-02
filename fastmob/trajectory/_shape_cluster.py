@@ -20,10 +20,8 @@ import numpy as np
 
 from fastmob._core import cluster_trajectory_shape_signatures, trajectory_shape_signatures
 from fastmob.core.base import unwrap_native
-from fastmob.core.dispatch import TrajectoryDispatcher
+from fastmob.core.dispatch import DATA_EXTRACTOR
 from fastmob.utils._common import _prepare_trajectory, _trajectory_input
-
-_EXTRACTOR = TrajectoryDispatcher(arrow_ops={}, numpy_ops={})
 
 
 def _single_trajectory_lat_lng(
@@ -65,7 +63,7 @@ def _single_trajectory_lat_lng(
         sort=True,
         drop_nulls=True,
     )
-    ops = _EXTRACTOR.get_ops(df)
+    ops = DATA_EXTRACTOR.get_ops(df)
     lats = np.asarray(ops["extract_data"](df.get_column(lat_col)), dtype=np.float64)
     lngs = np.asarray(ops["extract_data"](df.get_column(lng_col)), dtype=np.float64)
     return lats, lngs
@@ -172,8 +170,18 @@ def cluster_trajectory_shapes_from_segments(
     uid_col : str, optional
         When given, groups by ``(uid_col, segment_col)`` instead of
         ``segment_col`` alone (segment ids commonly restart per user).
-    **kwargs
-        Forwarded to `cluster_trajectory_shapes`.
+    depth : int, optional
+        Number of distance-geometry levels in each shape signature.
+    epsilon : float, optional
+        DBSCAN neighborhood radius in normalized signature space.
+    min_cluster_size : int, optional
+        Minimum number of trajectories in a cluster.
+    lat_col : str, optional
+        Latitude column. Detected automatically when omitted.
+    lng_col : str, optional
+        Longitude column. Detected automatically when omitted.
+    datetime_col : str, optional
+        Timestamp column. Detected automatically when omitted.
 
     Returns
     -------

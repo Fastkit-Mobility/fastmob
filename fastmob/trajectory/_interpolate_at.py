@@ -7,7 +7,7 @@ import numpy as np
 
 from fastmob._core import interpolate_at_indexed, interpolate_at_presorted
 from fastmob.core.base import unwrap_native
-from fastmob.core.dispatch import TrajectoryDispatcher
+from fastmob.core.dispatch import DATA_EXTRACTOR
 from fastmob.utils._common import (
     _as_arrow,
     _build_user_ranges_auto,
@@ -22,13 +22,10 @@ from fastmob.utils._common import (
 # Bare extractor supplies numeric timestamps to the interpolation kernel.
 # Ordering receives the original Arrow timestamp array separately. lat/lng go
 # to Arrow unconditionally.
-# TODO(cleanup): identical empty dispatcher is copied in several modules; share one helper from fastmob.core.dispatch.
-_TIMESTAMP_EXTRACTOR = TrajectoryDispatcher(arrow_ops={}, numpy_ops={})
 
 _INTERPOLATE_AT_METHODS = ("linear", "nearest")
 
 
-# TODO(cleanup): NaT becomes INT64_MIN when cast to int64 and a NaN query time is reported as valid: reject NaN/NaT here.
 def _query_timestamps_s(at: Any) -> np.ndarray:
     """Normalize a scalar or sequence of timestamp-likes into a float64 seconds-since-epoch array.
 
@@ -38,8 +35,26 @@ def _query_timestamps_s(at: Any) -> np.ndarray:
     (forbidden under `fastmob/`, see AGENTS.md).
     """
     values = [at] if isinstance(at, (str, bytes)) or not hasattr(at, "__iter__") else at
-    arr = np.asarray(values, dtype="datetime64[ns]")
-    return arr.astype("int64").astype("float64") / 1e9
+    try:
+        # NumPy silently wraps dates outside the nanosecond epoch. Parse
+        # dates at a wider range first. Integer inputs already denote ns.
+        raw = np.asarray(values)
+        if raw.dtype.kind in "iu":
+            if raw.dtype.kind == "u" and np.any(raw > np.iinfo(np.int64).max):
+                raise ValueError("integer timestamp exceeds int64")
+            raw = raw.astype("datetime64[ns]")
+        wide = np.asarray(raw, dtype="datetime64[us]")
+        arr = np.asarray(raw, dtype="datetime64[ns]")
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("at must contain valid timestamps") from exc
+    if np.isnat(arr).any():
+        raise ValueError("at must contain valid timestamps")
+    seconds = arr.astype("int64").astype("float64") / 1e9
+    # Returned query times are rounded to milliseconds and stored in ns.
+    limit_ms = np.iinfo(np.int64).max // 1_000_000
+    if np.any(arr.astype("datetime64[us]") != wide) or np.any(np.abs(np.rint(seconds * 1000)) > limit_ms):
+        raise ValueError("at must contain valid timestamps in the datetime64[ns] range")
+    return seconds
 
 
 def interpolate_at(
@@ -124,7 +139,7 @@ def interpolate_at(
     lngs_data = df.get_column(lng_col).to_arrow()
     timestamps = _extract_timestamps(df, datetime_col)
     timestamp_arrow = _extract_timestamp_arrow(df, datetime_col)
-    times_data = _TIMESTAMP_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
+    times_data = DATA_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
 
     query_times_s = _query_timestamps_s(at)
 

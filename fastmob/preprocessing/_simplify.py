@@ -9,7 +9,7 @@ from fastmob._core import (
     simplify_trajectory_indexed,
 )
 from fastmob.core.base import unwrap_native
-from fastmob.core.dispatch import TrajectoryDispatcher
+from fastmob.core.dispatch import DATA_EXTRACTOR
 from fastmob.utils._common import (
     _as_arrow,
     _build_indexed_user_ranges,
@@ -22,8 +22,6 @@ from fastmob.utils._common import (
 # Bare extractor supplies numeric timestamps to the simplification kernel.
 # Ordering receives the original Arrow timestamp array separately. lat/lng go
 # to Arrow unconditionally.
-# TODO(cleanup): identical empty dispatcher is copied in several modules; share one helper from fastmob.core.dispatch.
-_TIMESTAMP_EXTRACTOR = TrajectoryDispatcher(arrow_ops={}, numpy_ops={})
 
 
 def _prepare_douglas_peucker(epsilon_km: float = 0.001, **_: Any) -> tuple[str, dict]:
@@ -209,7 +207,7 @@ def simplify(
     timestamp_arrow = arrow_columns.get(datetime_col)
     uid_values = arrow_columns.get(uid_col) if uid_col is not None else None
     timestamps = _extract_timestamps(df, datetime_col)
-    times_data = _TIMESTAMP_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
+    times_data = DATA_EXTRACTOR.get_ops(df)["extract_data"](timestamps)
 
     config = SimplifyConfig(method=method_name, **params)
 

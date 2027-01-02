@@ -246,13 +246,14 @@ def test_frequency_rank_matches_skmob(comparison_skmob):
 
     fastmob_dict = _to_dict(fastmob_result)
 
-    common_uids = set(skmob_dict) & set(fastmob_dict)
-    assert len(common_uids) > 0
-    for uid in common_uids:
-        common_locs = set(skmob_dict[uid]) & set(fastmob_dict[uid])
-        for loc in common_locs:
-            assert skmob_dict[uid][loc] == fastmob_dict[uid][loc], (
-                f"uid={uid}, loc={loc}: skmob={skmob_dict[uid][loc]}, fastmob={fastmob_dict[uid][loc]}"
+    # Tie order is implementation-specific. Compare every rank within each count group.
+    assert skmob_dict.keys() == fastmob_dict.keys()
+    for uid, group in fastmob_input.groupby("uid"):
+        counts = group.groupby(["lat", "lng"]).size()
+        assert skmob_dict[uid].keys() == fastmob_dict[uid].keys() == set(counts.index)
+        for _, tied in counts.groupby(counts):
+            assert sorted(skmob_dict[uid][loc] for loc in tied.index) == sorted(
+                fastmob_dict[uid][loc] for loc in tied.index
             )
 
 

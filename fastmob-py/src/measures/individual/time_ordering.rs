@@ -9,7 +9,7 @@ use arrow_array::{
 };
 use arrow_schema::{DataType, TimeUnit};
 use fastmob_core::measures::individual::time_ordering::{
-    presorted_ranges_for_u32_codes, run_boundaries, run_boundaries_i64, split_ordered_index_ranges,
+    run_boundaries, run_boundaries_i64, split_ordered_index_ranges,
     time_ordered_indices_for_u32_codes, time_ordered_indices_single_user,
     validate_non_decreasing_timestamps, validate_non_decreasing_within_ends,
 };
@@ -95,7 +95,7 @@ pub fn presorted_user_starts_ends(
     uids: &Bound<'_, PyAny>,
 ) -> PyResult<(PyArray, PyArray)> {
     let uids = as_u32_array(extract_arrow_array(uids, "uids")?, "uids")?;
-    let (starts, ends) = py.detach(|| presorted_ranges_for_u32_codes(arrow_u32_values(&uids)));
+    let (starts, ends) = py.detach(|| run_boundaries(arrow_u32_values(&uids)));
     Ok((index_results(starts), index_results(ends)))
 }
 
@@ -112,12 +112,14 @@ pub fn validate_timestamps_sorted(py: Python<'_>, timestamps: &Bound<'_, PyAny>)
 
 type RunScan = (Vec<u64>, Vec<u64>, Option<bool>);
 
-fn grouped_boundaries<T: Eq + std::hash::Hash>(
+fn grouped_boundaries<T: Ord + std::hash::Hash>(
     values: &[T],
     scan: impl Fn(&[T]) -> (Vec<u64>, Vec<u64>),
 ) -> RunScan {
+    // Strictly increasing run labels cannot recur. Only hash the prefix
+    // when the first out-of-order label makes a recurrence possible.
     let mut seen = FxHashSet::default();
-    let mut starts = Vec::new();
+    let mut starts: Vec<u64> = Vec::new();
     let mut offset: usize = 0;
     let mut batch_size = 256;
     while offset < values.len() {
@@ -127,7 +129,14 @@ fn grouped_boundaries<T: Eq + std::hash::Hash>(
         let (batch_starts, _) = scan(&values[base..end]);
         for start in batch_starts.into_iter().skip(usize::from(offset != 0)) {
             let start = base + start as usize;
-            if !seen.insert(&values[start]) {
+            if seen.is_empty()
+                && starts
+                    .last()
+                    .is_some_and(|&last| values[start] < values[last as usize])
+            {
+                seen.extend(starts.iter().map(|&pos| &values[pos as usize]));
+            }
+            if !seen.is_empty() && !seen.insert(&values[start]) {
                 return (Vec::new(), Vec::new(), Some(false));
             }
             starts.push(start as u64);

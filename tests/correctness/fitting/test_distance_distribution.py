@@ -251,3 +251,26 @@ def test_a_missing_xmax_warns_for_families_with_a_cutoff():
     values = _truncated_powerlaw(2000)
     with pytest.warns(UserWarning, match="xmax was not given"):
         fit_distance_distribution(values, "truncated_powerlaw", n_bootstrap=0)
+
+
+def test_exact_vuong_pairs_values_and_rejects_same_histogram():
+    from fastmob.measures.fitting import vuong_test
+
+    values = np.geomspace(1, 100, 101)
+    options = {"likelihood": "exact", "bins": 10, "n_bootstrap": 0, "xmax": 100}
+    first = fit_distance_distribution(values, "lognormal", **options)
+    second = fit_distance_distribution(values, "exponential", **options)
+    reverse = fit_distance_distribution(values[::-1], "exponential", **options)
+    assert vuong_test(first, second).p_value == pytest.approx(vuong_test(first, reverse).p_value)
+    values[1] += 0.001
+    other = fit_distance_distribution(values, "exponential", **options)
+    np.testing.assert_array_equal(first.counts, other.counts)
+    with pytest.raises(ValueError, match="same values"):
+        vuong_test(first, other)
+
+
+def test_exclusions_include_nonfinite_samples():
+    values = np.r_[np.arange(1, 51), np.nan, np.inf, -np.inf, -1, 0]
+    fit = fit_distance_distribution(values, "powerlaw", xmin=2, xmax=49, n_bootstrap=0)
+    assert fit.n_excluded == 7
+    assert fit.n + fit.n_excluded == len(values)

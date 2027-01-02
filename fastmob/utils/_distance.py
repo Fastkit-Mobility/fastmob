@@ -1,5 +1,6 @@
 """Straight-line distances between geographic coordinates."""
 
+import narwhals as nw
 import numpy as np
 
 from fastmob._core import haversine_m_batch
@@ -54,10 +55,7 @@ def haversine(lat1, lng1, lat2, lng2, *, unit="m", output="numpy"):
     if unit == "km":
         result /= 1000.0
     if output == "pandas":
-        # TODO(cleanup): pandas import under fastmob/ (forbidden by AGENTS.md without written approval); build the result through Narwhals in the caller's backend.
-        import pandas as pd
-
-        return pd.Series(result, name="distance")
+        return nw.new_series("distance", result, backend="pandas").to_native()
     if output == "arrow":
         import pyarrow as pa
 

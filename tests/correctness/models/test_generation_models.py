@@ -285,7 +285,6 @@ def test_markov_diary_generator_fit_and_generate():
 
 @pytest.mark.parametrize("model_cls", [EPR, DensityEPR, SpatialEPR])
 def test_epr_family_generates_trajectory(model_cls):
-    pytest.importorskip("powerlaw")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 06:00:00")
 
@@ -297,7 +296,6 @@ def test_epr_family_generates_trajectory(model_cls):
 
 
 def test_epr_random_state_is_reproducible():
-    pytest.importorskip("powerlaw")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 06:00:00")
     locations = _locations(_tessellation())
@@ -309,7 +307,6 @@ def test_epr_random_state_is_reproducible():
 
 
 def test_epr_starting_locations_are_used_in_order():
-    pytest.importorskip("powerlaw")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 01:00:00")
     tess = _tessellation()
@@ -322,7 +319,6 @@ def test_epr_starting_locations_are_used_in_order():
 
 
 def test_epr_polars_tessellation_returns_polars_wrapped_frame():
-    pytest.importorskip("powerlaw")
     pl = pytest.importorskip("polars")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 06:00:00")
@@ -334,8 +330,6 @@ def test_epr_polars_tessellation_returns_polars_wrapped_frame():
 
 
 def test_geosim_generates_trajectory():
-    pytest.importorskip("powerlaw")
-    pytest.importorskip("igraph")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 06:00:00")
 
@@ -385,7 +379,6 @@ def test_sts_epr_requires_fitted_diary_generator():
 
 
 def test_sts_epr_generates_trajectory():
-    pytest.importorskip("igraph")
     start = pd.Timestamp("2020-01-01 00:00:00")
     end = pd.Timestamp("2020-01-01 06:00:00")
     mdg = _fitted_diary_generator()
@@ -624,7 +617,12 @@ def test_gravity_matches_skmob_when_available():
 
     tess = _tessellation()
     ours = Gravity().generate(_locations(tess), out_format="probabilities").to_matrix()
-    theirs = SkmobGravity().generate(tess, out_format="probabilities").to_matrix()
+    import geopandas as gpd
+
+    geo = gpd.GeoDataFrame(
+        tess.rename(columns={"tile_id": "tile_ID"}), geometry=gpd.points_from_xy(tess.lng, tess.lat), crs="EPSG:4326"
+    )
+    theirs = SkmobGravity().generate(geo, out_format="probabilities").to_matrix()
 
     np.testing.assert_allclose(ours, theirs, rtol=1e-9, atol=1e-9)
 
@@ -662,3 +660,13 @@ def test_geosim_revalidates_waiting_time_parameters_when_generating():
             n_agents=2,
             random_state=0,
         )
+
+
+@pytest.mark.parametrize("weight,rate", [(0.0, 0.01), (1.0, 10.0)])
+def test_gravity_zero_probability_row(weight, rate):
+    from fastmob import _core
+
+    row = _core.model_gravity_od_row_numpy(
+        0, np.zeros(2), np.arange(2, dtype=float), np.full(2, weight), "exponential", rate, 1.0, 1.0
+    )
+    np.testing.assert_array_equal(row, [0.0, 0.0])

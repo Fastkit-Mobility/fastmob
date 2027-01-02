@@ -108,9 +108,6 @@ PRIVACY_CASES = (
         privacy.location_proportion_risk,
         {"knowledge_length": 3, "targets": [1, 2], "force_instances": True},
     ),
-    PrivacyCase("home_work", privacy.home_work_risk, {}),
-    PrivacyCase("home_work_targets", privacy.home_work_risk, {"targets": [1, 2]}),
-    PrivacyCase("home_work_force_instances", privacy.home_work_risk, {"targets": [1, 2], "force_instances": True}),
 )
 
 
@@ -150,3 +147,27 @@ def test_privacy_toy_matches_cached_skmob_pandas(privacy_toy_reference, case: Pr
             .reset_index(drop=True)
         )
     assert_frame_equal(actual, expected, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("targets,instances", [(None, False), ([1, 2], False), ([1, 2], True)])
+def test_home_work_most_frequent(privacy_toy_reference, targets, instances):
+    """The skmob cache ranks least frequent first. Rank this H3-centred fixture independently."""
+    from collections import Counter
+
+    frame = privacy_toy_reference.input_df
+    pairs = {}
+    for uid, group in frame.groupby("uid"):
+        counts = Counter(zip(group.lat, group.lng))
+        pairs[uid] = frozenset(sorted(counts, key=lambda key: (-counts[key], key))[:2])
+    population = Counter(pairs.values())
+    actual = privacy.home_work_risk(frame.copy(), targets=targets, force_instances=instances)
+    assert set(actual.uid) == set(targets or pairs)
+    for uid, group in actual.groupby("uid"):
+        if instances:
+            assert len(group) == len(pairs[uid])
+            for point, expected in zip(sorted(zip(group.lat, group.lng)), sorted(pairs[uid])):
+                assert point == pytest.approx(expected, abs=1e-10)
+        else:
+            assert len(group) == 1
+        for value in group["prob" if instances else "risk"]:
+            assert value == pytest.approx(1 / population[pairs[uid]])

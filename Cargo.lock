@@ -351,9 +351,7 @@ dependencies = [
 
 [[package]]
 name = "fastmob-core"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9c65589e0dbb2428c593196639cfbb8be97fb02b0aed9414f86b2aed4dc3a09"
+version = "0.4.1"
 dependencies = [
  "chrono",
  "fast_paths",
@@ -375,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "fastmob-py"
-version = "0.3.4"
+version = "0.4.0"
 dependencies = [
  "ahash",
  "arrow-array",
@@ -1110,9 +1108,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "portable-atomic"

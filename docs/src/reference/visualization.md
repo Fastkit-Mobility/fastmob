@@ -27,6 +27,15 @@ For a walk-through that draws every chart, see
 | [`boxplot`](#fastmob_vis.charts.boxplot) | Draw a box plot of a numeric column for each category. | [Bars, boxes, points and a heatmap from a table](../learn/visualize-results.md#bars-boxes-points-and-a-heatmap-from-a-table) |
 | [`map`](#fastmob_vis.charts.map) | Draw polygons from a GeoJSON FeatureCollection as a map chart. | [Maps, which are interactive only](../learn/visualize-results.md#maps-which-are-interactive-only) |
 
+**Specifications and templates**
+
+| API | Description | Example |
+| --- | --- | --- |
+| [`from_spec`](#fastmob_vis.spec.from_spec) | Build a chart from a declarative description. |  |
+| [`load_spec`](#fastmob_vis.spec.load_spec) | Read a spec from a mapping, a JSON/YAML string, or a `.json`/`.yaml`/`.yml` file. |  |
+| [`register_template`](#fastmob_vis.spec.register_template) | Register (or replace) a named template. |  |
+| [`list_templates`](#fastmob_vis.spec.list_templates) | Names of the available templates. |  |
+
 **Chart objects and export**
 
 | API | Description | Example |
@@ -171,6 +180,30 @@ separate package. Use the charts below or a dedicated GIS renderer for maps with
       show_source: false
 
 <!-- example-link -->**Worked example:** [Maps, which are interactive only](../learn/visualize-results.md#maps-which-are-interactive-only)
+
+---
+
+::: fastmob_vis.spec.from_spec
+    options:
+      show_source: false
+
+---
+
+::: fastmob_vis.spec.load_spec
+    options:
+      show_source: false
+
+---
+
+::: fastmob_vis.spec.register_template
+    options:
+      show_source: false
+
+---
+
+::: fastmob_vis.spec.list_templates
+    options:
+      show_source: false
 
 ---
 

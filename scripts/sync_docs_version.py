@@ -19,12 +19,12 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs" / "src"
-RELEASE_ROW = re.compile(r"\| \[v(?P<version>[\d.]+)\]\([^)]*\)<br><small>(?P<date>[\d-]+)</small>")
+RELEASE_ROW = re.compile(r"\| \[v(?P<version>[\d.]+)\]\([^)]*\)<br><small>(?P<date>[\d-]+|Unreleased)</small>")
 SUBSTITUTIONS = {
     ROOT / "zensical.toml": (re.compile(r"(Fastkit-Mobility )[\d.]+( &middot;)"), r"\g<1>{version}\2"),
     DOCS / "about" / "index.md": (re.compile(r"(version = \{)[\d.]+(\})"), r"\g<1>{version}\2"),
 }
-RELEASED_LINE = re.compile(r"(Released )[\d-]+( \(\[release notes\])")
+RELEASED_LINE = re.compile(r"(?:Released [\d-]+|Unreleased)( \(\[release notes\])")
 
 
 def cargo_version() -> str:
@@ -50,7 +50,8 @@ def sync(check: bool = False) -> list[Path]:
         text = path.read_text(encoding="utf-8")
         new = pattern.sub(template.format(version=version), text)
         if path.name == "index.md":
-            new = RELEASED_LINE.sub(rf"\g<1>{date}\2", new)
+            status = date if date == "Unreleased" else f"Released {date}"
+            new = RELEASED_LINE.sub(rf"{status}\1", new)
         if new != text:
             changed.append(path)
             if not check:

@@ -1,6 +1,7 @@
 #![allow(clippy::too_many_arguments, clippy::type_complexity)]
 
 mod adapters;
+mod edge_index;
 mod hierarchy_py;
 mod integration;
 mod measures;
@@ -261,6 +262,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     m.add_function(wrap_pyfunction!(hierarchy_py::trips_from_timeline, m)?)?;
     m.add_function(wrap_pyfunction!(hierarchy_py::tours_from_trips, m)?)?;
+    m.add_class::<edge_index::EdgeIndex>()?;
     m.add_class::<road_graph_py::RoadNetworkHandle>()?;
     m.add_function(wrap_pyfunction!(road_graph_py::nearest_nodes_arrow, m)?)?;
     m.add_function(wrap_pyfunction!(

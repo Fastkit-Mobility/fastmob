@@ -203,7 +203,9 @@ def test_stay_locations_matches_skmob(comparison_skmob):
     import pandas as pd
     from skmob.preprocessing import detection as skmob_detection
 
-    skmob_result = skmob_detection.stay_locations(comparison_skmob, spatial_radius_km=0.2, minutes_for_a_stop=20.0)
+    skmob_result = (getattr(skmob_detection, "stay_locations", None) or skmob_detection.stops)(
+        comparison_skmob, spatial_radius_km=0.2, minutes_for_a_stop=20.0
+    )
     our_result = stay_locations(
         pd.DataFrame(comparison_skmob),
         spatial_radius_km=0.2,

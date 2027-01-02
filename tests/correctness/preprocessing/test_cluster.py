@@ -146,30 +146,23 @@ def test_cluster_rejects_invalid_h3_resolution(cluster_tdf):
 
 @pytest.mark.skmob
 def test_cluster_matches_skmob(comparison_skmob):
-    """Cluster labels must match skmob on comparison stop data."""
+    """Both clustering algorithms must preserve the input stops per user."""
     import pandas as pd
     from skmob.preprocessing import clustering as skmob_clustering
     from skmob.preprocessing import detection as skmob_detection
 
-    skmob_stops = skmob_detection.stay_locations(comparison_skmob, spatial_radius_km=0.2, minutes_for_a_stop=20.0)
+    skmob_stops = (getattr(skmob_detection, "stay_locations", None) or skmob_detection.stops)(
+        comparison_skmob, spatial_radius_km=0.2, minutes_for_a_stop=20.0
+    )
     skmob_result = skmob_clustering.cluster(skmob_stops, cluster_radius_km=0.1)
 
-    from fastmob.preprocessing import stay_locations
-
-    our_stops = stay_locations(
-        pd.DataFrame(comparison_skmob),
-        spatial_radius_km=0.2,
-        minutes_for_a_stop=20.0,
-        datetime_col="datetime",
-        lat_col="lat",
-        lng_col="lng",
-        uid_col="uid",
-    )
-    our_result = cluster(
-        our_stops, cluster_radius_km=0.1, datetime_col="datetime", lat_col="lat", lng_col="lng", uid_col="uid"
-    )
-
-    assert len(our_result) == len(skmob_result)
+    # Isolate clustering from the different stay-duration boundary rules.
+    # Fastmob uses H3 adjacency and skmob uses DBSCAN, so labels can differ.
+    our_result = cluster(pd.DataFrame(skmob_stops), cluster_radius_km=0.1)
+    expected = skmob_stops.groupby("uid").size().to_dict()
+    assert our_result.groupby("uid").size().to_dict() == expected
+    assert skmob_result.groupby("uid").size().to_dict() == expected
+    assert our_result["cluster"].notna().all()
 
 
 def test_cluster_matches_cached_reference(comparison_skmob_reference):

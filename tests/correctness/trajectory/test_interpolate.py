@@ -238,3 +238,9 @@ def test_matches_ptrail_reference_structurally(ptrail_reference, method):
         checked_any = True
 
     assert checked_any, "no users had cached reference data to compare"
+
+
+@pytest.mark.parametrize("rate", [0, -1, float("nan"), float("inf")])
+def test_invalid_sampling_rate(interpolate_tdf, rate):
+    with pytest.raises(ValueError, match="sampling_rate_s"):
+        interpolate(interpolate_tdf, sampling_rate_s=rate)

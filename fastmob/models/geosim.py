@@ -8,6 +8,7 @@ import pyarrow.compute as pc
 
 from fastmob import _core
 from fastmob.core import Locations, TrajDataFrame
+from fastmob.utils._time import unix_seconds
 
 from ._validation import require_positive_finite
 
@@ -207,8 +208,8 @@ class GeoSim:
         lats = prepared.latitudes
         lngs = prepared.longitudes
 
-        start_ts = int(start_date.timestamp())
-        end_ts = int(end_date.timestamp())
+        start_ts = int(unix_seconds(start_date))
+        end_ts = int(unix_seconds(end_date))
         indipendency_window_s = int(indipendency_window * 3600)
         dt_update_s = int(dt_update_mobSim * 3600)
         seed = int(random_state) if random_state is not None else None

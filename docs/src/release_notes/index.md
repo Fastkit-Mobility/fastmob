@@ -7,6 +7,7 @@
 
 | Version | Highlights |
 | --- | --- |
+| [v0.4.0](v0.4.0.md)<br><small>Unreleased</small> | Updated mobility estimators, indexed road matching and lower-memory fitting. |
 | [v0.3.4](v0.3.4.md)<br><small>2026-10-28</small> | Fixes a wrong [`common_part_of_commuters_distance`](../reference/measures/evaluation.md) result, `load_geolife` caching and `interpolate_at` with pandas time indexes; 18 runnable Learn notebooks, a chart gallery and the full `fastmob-vis` reference. |
 | [v0.3.3](v0.3.3.md)<br><small>2026-10-27</small> | [`load_geolife` and `load_brightkite`](../reference/data.md) download just the part of a public dataset you ask for. |
 | [v0.3.2](v0.3.2.md)<br><small>2026-09-19</small> | Stable `fastmob.vis` facade. `fastmob[vis]` pins a compatible `fastmob-vis` 0.1.x. |

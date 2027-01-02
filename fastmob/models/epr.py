@@ -8,6 +8,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from fastmob.core import Locations, TrajDataFrame
+from fastmob.utils._time import unix_seconds
 
 from ._validation import require_positive_finite
 from .gravity import Gravity
@@ -301,8 +302,8 @@ class EPR:
     ):
         from fastmob import _core
 
-        start_ts = int(start_date.timestamp())
-        end_ts = int(end_date.timestamp())
+        start_ts = int(unix_seconds(start_date))
+        end_ts = int(unix_seconds(end_date))
         agent_ids, lats_out, lngs_out, timestamps = _core.model_epr_simulate_agents_arrow(
             self.latitudes,
             self.longitudes,
@@ -818,8 +819,8 @@ class Ditras(EPR):
             _tessellation_arrays(spatial_tessellation, relevance_column)
         )
 
-        start_ts = int(start_date.timestamp())
-        end_ts = int(end_date.timestamp())
+        start_ts = int(unix_seconds(start_date))
+        end_ts = int(unix_seconds(end_date))
         slots_per_day = getattr(self._diary_generator, "_slots_per_day", 24)
         slot_seconds = 86400 // slots_per_day
         total_slots = (end_ts - start_ts) // slot_seconds

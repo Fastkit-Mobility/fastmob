@@ -290,6 +290,7 @@
     "map"
    ]
   ],
+  ["Specifications and templates", ["from_spec", "load_spec", "register_template", "list_templates"]],
   [
    "Chart objects and export",
    [

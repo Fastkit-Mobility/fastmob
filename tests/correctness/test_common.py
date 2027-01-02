@@ -761,3 +761,15 @@ class TestFloatArrow:
         series = nw.from_native(native, eager_only=True).get_column("x")
 
         assert _float_arrow(series).to_pylist() == series.to_arrow().to_pylist()
+
+
+def test_checked_boundaries_hash_the_prefix_when_ids_stop_increasing():
+    import pyarrow as pa
+    from fastmob._core import value_run_boundaries_checked
+
+    values = list(range(256)) + [255, 256, -1]
+    for dtype in (pa.int32(), pa.int64()):
+        _, _, grouped = value_run_boundaries_checked(pa.array(values, type=dtype))
+        assert grouped
+        _, _, grouped = value_run_boundaries_checked(pa.array([*values, 17], type=dtype))
+        assert not grouped

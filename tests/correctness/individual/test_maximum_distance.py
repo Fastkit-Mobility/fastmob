@@ -220,12 +220,14 @@ def test_maximum_distance_presorted_helper_validation_errors():
 
 
 @pytest.mark.skmob
-def test_maximum_distance_matches_skmob(comparison_skmob):
+def test_maximum_distance_matches_skmob(comparison_skmob, monkeypatch):
     """fastmob result matches skmob on each comparison dataset."""
     pytest.importorskip("fastmob._core", reason="Run maturin develop first")
     from fastmob.measures.individual.maximum_distance import maximum_distance as fastmob_md
     from skmob.measures.individual import maximum_distance as skmob_md
 
+    # skmob 1.2 uses the NumPy 1 spelling for a single-point trajectory.
+    monkeypatch.setattr(np, "NaN", np.nan, raising=False)
     skmob_result = skmob_md(comparison_skmob)
     fastmob_input = pd.DataFrame(comparison_skmob).copy()
     fastmob_result = fastmob_md(fastmob_input)
