@@ -139,29 +139,27 @@ def compute_profiles(
     Parameters
     ----------
     visits:
-        Stay-level table; any Narwhals-compatible eager backend. Expected
-        columns (auto-detected when not given explicitly): a user ID, a
-        location ID, a stay start timestamp, a stay end timestamp, and
-        optionally a "purpose"/activity type column.
+        Stay-level table in any Narwhals-compatible eager backend. It requires a user ID, a location ID, and
+        timestamps for the start and end of each stay. A "purpose"/activity type column is optional. The function
+        detects columns that you do not name explicitly.
     user_id_col
-        Explicit column name overrides; auto-detected when None.
-        ``purpose_col`` may be absent entirely (no activity-type column).
+        Explicit column name overrides. The function detects the columns when passed None. ``purpose_col`` may be
+        absent entirely (no activity-type column).
     location_id_col
-        Explicit column name overrides; auto-detected when None.
-        ``purpose_col`` may be absent entirely (no activity-type column).
+        Explicit column name overrides. The function detects the columns when passed None. ``purpose_col`` may be
+        absent entirely (no activity-type column).
     start_col
-        Explicit column name overrides; auto-detected when None.
-        ``purpose_col`` may be absent entirely (no activity-type column).
+        Explicit column name overrides. The function detects the columns when passed None. ``purpose_col`` may be
+        absent entirely (no activity-type column).
     end_col
-        Explicit column name overrides; auto-detected when None.
-        ``purpose_col`` may be absent entirely (no activity-type column).
+        Explicit column name overrides. The function detects the columns when passed None. ``purpose_col`` may be
+        absent entirely (no activity-type column).
     purpose_col
-        Explicit column name overrides; auto-detected when None.
-        ``purpose_col`` may be absent entirely (no activity-type column).
+        Explicit column name overrides. The function detects the columns when passed None. ``purpose_col`` may be
+        absent entirely (no activity-type column).
     n_clusters:
-        Number of clusters to form; must be <= 3 to get named profiles
-        ("routiners"/"regulars"/"scouters"), otherwise clusters are named
-        ``"cluster_0"``, ``"cluster_1"``, ...
+        Number of clusters to form. Named profiles ("routiners"/"regulars"/"scouters") require a value <= 3.
+        Otherwise, the names are ``"cluster_0"``, ``"cluster_1"``, ...
     random_state:
         Seed for KMeans, for reproducible cluster assignments.
 

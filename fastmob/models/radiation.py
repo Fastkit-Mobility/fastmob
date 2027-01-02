@@ -99,9 +99,8 @@ class Radiation:
         Parameters
         ----------
         locations : Locations
-            Global locations on which to run the model. Must include a relevance
-            column; the total-outflow column is
-            required when ``out_format`` is ``"flows"`` or ``"flows_sample"``.
+            Global locations on which to run the model. A relevance column is required. If ``out_format`` is
+            ``"flows"`` or ``"flows_sample"``, a total-outflow column is also required.
         tot_outflows_column : str, optional
             Name of the column containing the total outflow per location. Required
             when ``out_format`` is ``"flows"`` or ``"flows_sample"``. The default is
@@ -110,13 +109,12 @@ class Radiation:
             Name of the column containing the location relevance (e.g. population).
             The default is ``"relevance"``.
         out_format : str, optional
-            Format of the output. Accepted values:
+            Format of the output.
 
-            - ``"flows"`` — expected (average) flows between each pair of locations.
-            - ``"flows_sample"`` — randomly sampled integer flows drawn from a
-              multinomial distribution.
-            - ``"probabilities"`` — raw trip probability from each origin to each
-              destination (does not require ``tot_outflows_column``).
+            - ``"flows"`` returns expected (average) flows between each pair of locations.
+            - ``"flows_sample"`` returns randomly sampled integer flows drawn from a multinomial distribution.
+            - ``"probabilities"`` returns the raw trip probability from each origin to each destination and does not
+              require ``tot_outflows_column``.
 
             The default is ``"flows"``.
 

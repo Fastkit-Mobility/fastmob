@@ -37,10 +37,8 @@ def jump_lengths(
     Parameters
     ----------
     traj : dataframe
-        Trajectory data; any Narwhals-compatible eager dataframe (pandas,
-        polars, …).  Must have columns for datetime, latitude, and longitude.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory data in any Narwhals-compatible eager dataframe (pandas, polars, …). It must have columns for
+        datetime, latitude, and longitude. Without a user-ID column, the whole frame represents one individual.
     merge : bool, optional
         When True, return flat jump lengths across all users using a
         backend-appropriate array object.  When False (default), return a
@@ -57,11 +55,10 @@ def jump_lengths(
     Returns
     -------
     pandas or Polars DataFrame, or array-like
-        When ``merge=False``: a dataframe with columns ``[uid_col, "jump_lengths"]``
-        where each row holds an array-like sequence of jump lengths for one
-        user.  The returned backend matches the input backend.
-        When ``merge=True``: flat jump lengths as a NumPy array for NumPy-backed
-        inputs or a PyArrow array for Arrow-backed inputs.
+        When ``merge=False``, the dataframe has columns ``[uid_col, "jump_lengths"]``. Each row contains an array-like
+        sequence of jump lengths for one user. The returned backend matches the input backend. When ``merge=True``,
+        the result is flat jump lengths as a NumPy array for NumPy-backed inputs or a PyArrow array for Arrow-backed
+        inputs.
 
 
     Examples

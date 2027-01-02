@@ -49,14 +49,12 @@ def home_location(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime, latitude, and longitude columns.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime,
+        latitude, and longitude columns. Without a user-ID column, the whole frame represents one individual.
     start_night : int, optional
-        Hour (0–23) at which the nighttime window begins.  Default: 22.
+        Hour (0 to 23) at which the nighttime window begins.  Default: 22.
     end_night : int, optional
-        Hour (0–23) at which the nighttime window ends (exclusive).  Default: 7.
+        Hour (0 to 23) at which the nighttime window ends (exclusive).  Default: 7.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     lat_col : str or None, optional

@@ -21,15 +21,12 @@ def od_desire_lines(
     Parameters
     ----------
     road_network: `fastmob.network.road_graph.RoadNetwork`
-        A prepared network (see ``RoadNetwork.build``); ``from_nodes``/
-        ``to_nodes`` are node ids from that network's ``nodes_df`` (e.g.
-        via `fastmob.network.snap.snap_locations_to_graph`).
+        A prepared network (see ``RoadNetwork.build``). Use node ids from its ``nodes_df`` for ``from_nodes`` /
+        ``to_nodes`` (e.g. via `fastmob.network.snap.snap_locations_to_graph`).
     from_nodes : np.ndarray
-        Node ids per OD pair; a negative value marks an unsnapped origin
-        or destination.
+        Node ids per OD pair. A negative value marks an unsnapped origin or destination.
     to_nodes : np.ndarray
-        Node ids per OD pair; a negative value marks an unsnapped origin
-        or destination.
+        Node ids per OD pair. A negative value marks an unsnapped origin or destination.
     flows: np.ndarray
         Flow volume (e.g. trip count) per OD pair.
 

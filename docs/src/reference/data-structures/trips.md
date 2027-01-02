@@ -5,7 +5,7 @@ icon: lucide/car
 # Trips
 
 `Trips` aggregates consecutive triplegs between activity staypoints. It captures
-the full journey between meaningful activities, including the contributing
+the full journey between stops flagged as activities, including the contributing
 tripleg IDs and endpoint staypoint IDs.
 
 ## Catalogue
@@ -26,7 +26,7 @@ tripleg IDs and endpoint staypoint IDs.
 
 Rows require `trip_id`, `started_at`, and `finished_at`. Generated trips include
 `origin_staypoint_id`, `destination_staypoint_id`, and `tripleg_ids`. When their
-staypoints have global location IDs, trips also carry endpoint location IDs for
+staypoints have global location IDs, trips also include endpoint location IDs for
 OD comparison and flow aggregation.
 
 ```python

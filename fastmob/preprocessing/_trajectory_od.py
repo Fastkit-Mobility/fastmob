@@ -41,44 +41,38 @@ def trajectory_to_od(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     resolution:
         H3 resolution, 0-15.
     uid_col
-        Explicit column name overrides; auto-detected when None. When
-        ``uid_col`` cannot be found, the whole frame is treated as one user.
+        Explicit column name overrides. The function detects the columns when passed None. When it cannot find
+        ``uid_col``, the whole frame represents one user.
     datetime_col
-        Explicit column name overrides; auto-detected when None. When
-        ``uid_col`` cannot be found, the whole frame is treated as one user.
+        Explicit column name overrides. The function detects the columns when passed None. When it cannot find
+        ``uid_col``, the whole frame represents one user.
     lat_col
-        Explicit column name overrides; auto-detected when None. When
-        ``uid_col`` cannot be found, the whole frame is treated as one user.
+        Explicit column name overrides. The function detects the columns when passed None. When it cannot find
+        ``uid_col``, the whole frame represents one user.
     lng_col
-        Explicit column name overrides; auto-detected when None. When
-        ``uid_col`` cannot be found, the whole frame is treated as one user.
+        Explicit column name overrides. The function detects the columns when passed None. When it cannot find
+        ``uid_col``, the whole frame represents one user.
     drop_self_loops:
-        When True (default), consecutive fixes that land in the same cell
-        are not counted as a trip -- matches how "did the user actually move
-        somewhere" trip derivation is normally defined. Set False to also
-        count same-cell "stayed put" pairs (as `MoveInside` traffic).
+        When True (default), consecutive fixes in the same cell do not count as a trip. This follows the usual trip
+        definition of requiring movement to another place. Set False to count same-cell pairs as `MoveInside` traffic
+        too.
     presorted:
-        When True, skip the internal chronological sort and trust that rows
-        are already ordered by ``[uid_col, datetime_col]`` (or just
-        ``datetime_col`` when there is no ``uid_col``). Rows are still
-        cleaned (nulls dropped, coordinates cast) but not physically
-        reordered. Passing already-interleaved-by-user data with this flag
-        set silently produces wrong pairings -- only set it when the caller
-        can guarantee the ordering.
+        When True, skip the internal chronological sort and assume rows are already ordered by
+        ``[uid_col, datetime_col]`` (or just ``datetime_col`` when there is no ``uid_col``). The function still cleans
+        rows (drops nulls and casts coordinates) without reordering them. Use this flag only if the ordering is
+        guaranteed. Interleaving users with the flag set silently produces wrong pairings.
 
     Returns
     -------
     DataFrame
         Long-format OD counts with columns ``["origin", "destination",
-        "count"]``, sorted by ``["origin", "destination"]`` -- the same shape
-        `fastmob.measures.collective.od.od_matrix` returns. Callers that
-        want the wide pivoted form used by some report code can
-        ``.pivot(on="destination", index="origin", values="count")`` this
-        themselves.
+        "count"]``, sorted by
+        ``["origin", "destination"]``. This is the format returned by `fastmob.measures.collective.od.od_matrix`. To
+        get the wide form used by some reports, call ``.pivot(on="destination", index="origin", values="count")``.
 
     Examples
     --------

@@ -38,9 +38,9 @@ def homes_per_location(
         Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
         polars, …).  Must have datetime, latitude, and longitude columns.
     start_night : int, optional
-        Hour (0–23) at which the nighttime window begins.  Default: 22.
+        Hour (0 to 23) at which the nighttime window begins.  Default: 22.
     end_night : int, optional
-        Hour (0–23) at which the nighttime window ends (exclusive).  Default: 7.
+        Hour (0 to 23) at which the nighttime window ends (exclusive).  Default: 7.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     lat_col : str or None, optional

@@ -349,20 +349,19 @@ def fetch_road_network(
     max_lat : float
         Northern edge of the bounding box, in decimal degrees.
     overture_release : str
-        Overture Maps release to read, as listed in the public bucket, for
-        example ``"2025-06-25.0"``. Overture removes old releases.
+        Overture Maps release to read, such as ``"2025-06-25.0"`` in the public bucket. Overture removes old releases.
     mode : {"drive", "walk"}, optional
         The kind of network. Default ``"drive"``.
     classes : list of str, optional
         Overture road classes to keep. Default: the drivable classes for ``"drive"``, the walkable classes
         (``fastmob.network.speeds.WALKABLE_CLASSES``) for ``"walk"``.
     speed_kmh_by_class : dict of str to float, optional
-        Speed in km/h for each class, which overrides the default. For ``"drive"`` it applies to segments that have
-        no speed limit; for ``"walk"`` it replaces the walking speed of that class.
+        Speed in km/h for each class, which overrides the default. For ``"drive"``, this applies to segments that have
+        no speed limit. For ``"walk"``, it replaces the walking speed of that class.
     directed : bool, optional
-        Whether one-way (heading) restrictions are honoured: those that apply to cars for ``"drive"`` and those that
-        name pedestrians (``foot`` or ``pedestrian``) for ``"walk"``; a heading restriction that names no mode is
-        treated as a car one-way and ignored when walking. Default ``True`` for ``"drive"`` and ``False`` for ``"walk"``;
+        Whether to honour one-way (heading) restrictions. With ``"drive"``, these are the restrictions that apply to
+        cars. With ``"walk"``, they are the restrictions that name pedestrians (``foot`` or ``pedestrian``). A
+        restriction without a mode counts as a car one-way, so walking ignores it. The defaults are ``True`` for ``"drive"`` and ``False`` for ``"walk"``. Setting this to
         ``False`` makes every edge usable in both directions.
 
     Returns
@@ -371,9 +370,9 @@ def fetch_road_network(
         ``node_idx`` (dense, 0-based), ``connector_id``, ``lat``, ``lng``.
     edges_df : pyarrow.Table
         ``from_node``, ``to_node``, ``length_m``, ``speed_kmh``, ``weight_ds``, ``class``, ``segment_id`` (the
-        Overture segment the edge belongs to) and ``name`` (its primary street name, null when it has none). An
-        edge is the piece of a segment between two connectors; ``length_m`` is measured along the street, so
-        curved pieces are not shortened to the straight line. ``RoadNetwork.build`` ignores the extra columns.
+        Overture segment the edge belongs to) and ``name`` (its primary street name, null when it has none). An edge
+        is the piece of a segment between two connectors. The value of ``length_m`` follows the street, including any
+        curves. ``RoadNetwork.build`` ignores the extra columns.
 
     Raises
     ------
@@ -464,8 +463,8 @@ def build_road_graph(
     max_lat : float
         Bounding box in degrees (WGS 84).
     overture_release : str
-        Overture Maps release id, for example ``"2026-10-21.0"``. Old releases are removed from the public bucket,
-        so choose a current one.
+        Release ID for Overture Maps, such as ``"2026-10-21.0"``. Choose a current release because the public bucket
+        drops old releases.
     nodes_output : str
         Paths of the Parquet files for the graph nodes and edges.
     edges_output : str
@@ -573,10 +572,11 @@ def fetch_rail_network(
     max_lat : float
         Bounding box in degrees (WGS 84).
     overture_release : str
-        Overture Maps release id, for example ``"2026-10-21.0"``. Old releases are removed from the public bucket,
-        so choose a current one.
+        Release ID for Overture Maps, such as ``"2026-10-21.0"``. Choose a current release because the public bucket
+        drops old releases.
     classes : list of str, optional
-        Overture rail classes to keep (default: light rail, standard gauge, subway and tram).
+        Overture rail classes to keep. By default, the selection includes light rail and standard gauge along with
+        subway and tram.
     speed_kmh_by_class : dict, optional
         Speed in km/h for each class, used to compute travel times.
     default_speed_kmh : float, optional
@@ -585,7 +585,7 @@ def fetch_rail_network(
     Returns
     -------
     (nodes, edges) : tuple of pyarrow.Table
-        Same columns as ``fetch_road_network``; every segment appears in both directions. Rail and road graphs are
+        Same columns as ``fetch_road_network``. Each segment appears in both directions. Rail and road graphs are
         separate and not connected.
     """
     duckdb = _require_duckdb()
@@ -646,8 +646,8 @@ def build_rail_graph(
     max_lat : float
         Bounding box in degrees (WGS 84).
     overture_release : str
-        Overture Maps release id, for example ``"2026-10-21.0"``. Old releases are removed from the public bucket,
-        so choose a current one.
+        Release ID for Overture Maps, such as ``"2026-10-21.0"``. Choose a current release because the public bucket
+        drops old releases.
     nodes_output : str
         Paths of the Parquet files for the graph nodes and edges.
     edges_output : str

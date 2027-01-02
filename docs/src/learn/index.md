@@ -5,12 +5,12 @@ hide:
 
 # Learn
 
-Guides for mobility researchers, grouped by what you want to do. Start at chapter 1 if this is your first time. Each chapter mixes **notebooks** (run end to end in Colab or Binder from a clean environment, with real public data wherever possible, each stating its data source and download size) and **concept pages** (the ideas and the choices that change your results, with no code to run). Looking for a specific function? Use the [API reference](../reference/index.md); each of its entries links to the notebook that runs it.
+Guides for mobility researchers, grouped by what you want to do. Start at chapter 1 if this is your first time. Each chapter mixes **notebooks** (run end to end in Colab or Binder from a clean environment, with real public data wherever possible, each stating its data source and download size) and **concept pages** (the ideas and the choices that change your results, with no code to run). Looking for a specific function? Each entry in the [API reference](../reference/index.md) links to the notebook that runs it.
 
 
 <div class="figure">
 <object data="../assets/paper/fig-capabilities-links.svg" type="image/svg+xml" aria-label="Map of what Fastkit-Mobility can do. Click a tile to open its guide.">
-<img src="../assets/paper/fig-capabilities.png" alt="Ten tiles: preprocessing, individual measures, collective measures, privacy attacks, data generation, daily motifs, mobility laws, social and interest networks, road networks, visualization.">
+<img src="../assets/paper/fig-capabilities.png" alt="The figure has ten tiles covering preprocessing, individual measures, collective measures, privacy attacks, data generation, daily motifs, mobility laws, social and interest networks, road networks, visualization.">
 </object>
 </div>
 <p class="figure-caption">Click a tile to open its guide. Figure from the Fastkit-Mobility paper.</p>
@@ -41,7 +41,7 @@ Guides for mobility researchers, grouped by what you want to do. Start at chapte
 - [**Measuring people and populations**](individual-and-collective-measures.md): concept page. Which measure answers which question, and its units.
 - [**Measure individual mobility**](measure-individual-mobility.md): notebook, Brightkite. Range, places, entropy, home and work for hundreds of users.
 - [**Routine, predictability and mobility profiles**](visit-based-measures.md): notebook, GeoLife. Regularity, entropy, predictability, return and exploration, activity profiles.
-- [**Find daily mobility motifs**](motifs.md): notebook, GeoLife. The shape of each person's day.
+- [**Find daily mobility motifs**](motifs.md): notebook, GeoLife. Patterns in the places each person visits over a day.
 - [**Population measures**](population-measures.md): notebook, Brightkite. Homes and visits per place, spread over time, diversity of visitors.
 - [**Flows between places**](flows-between-places.md): notebook, Brightkite. Origin-destination flows, zones, and comparing two flow tables.
 - [**Occupancy and phone records**](occupancy-and-phone-records.md): notebook, Brightkite and synthetic call records. When places are busy, shared visitors, stays and trips from phone records.
@@ -60,9 +60,9 @@ Guides for mobility researchers, grouped by what you want to do. Start at chapte
 *Which law or model describes my data, how well, and how identifiable are the people in it?*
 
 - [**Compare your data to mobility laws**](compare-to-mobility-laws.md): notebook, Brightkite. Jump lengths, the visitation law and daily places.
-- [**How the fits work**](fitting-methods.md): concept page. The estimators behind the distance and gravity fits, their uncertainty and what to report.
+- [**Fitting distance distributions and gravity models**](fitting-methods.md): concept page on the estimators, their uncertainty and what to report.
 - [**Validate against census flows**](validate-against-census-flows.md): notebook, synthetic reference table and Brightkite. Home-to-work flows from trajectories, expansion weights, gravity distance decay with a confidence interval, gravity against radiation.
-- [**Validate mobility with GeoLife**](validate-mobility-geolife.md): notebook, GeoLife GPS tracks. The full cycle from raw tracks to a distance law with confidence intervals, a gravity distance-decay parameter, and a held-out gravity against radiation comparison.
+- [**Validate mobility with GeoLife**](validate-mobility-geolife.md): notebook, GeoLife GPS tracks. Start with raw tracks and fit a distance law with confidence intervals and a gravity distance-decay parameter. Compare gravity and radiation on held-out data.
 - [**Generate mobility with models**](generate-mobility.md): notebook, synthetic data. Exploration and return models, diaries, social ties, gravity and radiation flows.
 - [**Fit and compare distributions**](fit-and-evaluate.md): notebook, Brightkite. Error, information, distribution and common-part metrics.
 - [**Privacy risk of trajectories**](privacy-risk.md): notebook, Brightkite. Re-identification risk under eight attacker models.

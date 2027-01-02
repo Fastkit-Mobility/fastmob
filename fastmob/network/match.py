@@ -169,18 +169,18 @@ def match_trajectory(
     Parameters
     ----------
     traj : DataFrame
-        Trajectory table (any eager dataframe) with latitude, longitude and
-        datetime columns, and optionally a user column.
+        Trajectory table in any eager dataframe with latitude, longitude and datetime columns. The user column is
+        optional.
     network : RoadNetwork
         A prepared road network (see `RoadNetwork.build`).
     uid_col : str, optional
-        Column name; auto-detected when ``None``.
+        Column name. The function detects it when passed ``None``.
     datetime_col : str, optional
-        Column name; auto-detected when ``None``.
+        Column name. The function detects it when passed ``None``.
     lat_col : str, optional
-        Column name; auto-detected when ``None``.
+        Column name. The function detects it when passed ``None``.
     lng_col : str, optional
-        Column name; auto-detected when ``None``.
+        Column name. The function detects it when passed ``None``.
     candidate_radius_m : float, optional
         Segments within this distance (metres) of a fix are candidates.
         Default 75.
@@ -199,13 +199,11 @@ def match_trajectory(
     Returns
     -------
     pyarrow.Table
-        The input columns plus ``matched_edge_from`` and ``matched_edge_to`` (node
-        indexes of the matched segment), ``matched_fraction`` (position along the
-        segment, 0 to 1), ``matched_lat`` and ``matched_lng`` (the projected
-        point), ``distance_to_road_m`` (distance from the fix to the matched point),
-        ``match_status`` (``"matched"``, ``"gap_start"`` for the first fix of a
-        sequence, or ``"unmatched"`` when no candidate was found) and
-        ``match_score`` (the model's log score; larger is better).
+        The input columns plus ``matched_edge_from`` and ``matched_edge_to`` (node indexes of the matched segment),
+        ``matched_fraction`` (position along the segment, 0 to 1), ``matched_lat`` and ``matched_lng`` (the projected
+        point), and ``distance_to_road_m`` (distance from the fix to the matched point). The ``match_status`` column
+        gives ``"matched"``, ``"gap_start"`` for the first fix of a sequence, or ``"unmatched"`` when no candidate was
+        found. The ``match_score`` column contains the model's log score, where larger is better.
     """
     df = nw.from_native(unwrap_native(traj), eager_only=True)
     datetime_col, lat_col, lng_col, detected_uid = _detect_trajectory_columns(

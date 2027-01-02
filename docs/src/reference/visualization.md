@@ -1,15 +1,17 @@
 # Visualization
 
-Install the optional visualization package with `pip install "fastmob[vis]"`. Its stable
-entry point is `fastmob.vis`; the wheel is named `fastmob-vis` and the module behind it is
-`fastmob_vis`. The generic chart constructors are exported by `fastmob.vis`. The charts for
-particular results (jump lengths, activities, mobility profiles, motifs, fitted laws and
-STVD) are in `fastmob_vis`.
+Install the optional visualization package with `pip install "fastmob[vis]"`.
+The stable entry point is `fastmob.vis`. The `fastmob-vis` wheel provides the
+`fastmob_vis` module. Use `fastmob.vis` for generic chart constructors and
+`fastmob_vis` for charts of jump lengths, activities, mobility profiles, motifs,
+fitted laws and STVD.
 
-Every constructor takes a pandas, Polars or other eager dataframe and the names of the
-columns to draw. Generic constructors return an immutable `Chart`; the result-specific
-functions return an `EChartsFigure`. Both draw themselves as the last expression of a
-notebook cell, and export to a web page, to JSON for a web application, or to a static SVG.
+For both generic and result-specific constructors, pass a pandas, Polars or
+other eager dataframe and the names of the columns to draw. Generic constructors
+return an immutable `Chart`, and result-specific functions return an
+`EChartsFigure`. Both display when they are the last expression in a notebook
+cell. They export as a web page or as a static SVG. They can also export JSON
+for a web application.
 For a walk-through that draws every chart, see
 [Chart your results](../learn/visualize-results.md).
 

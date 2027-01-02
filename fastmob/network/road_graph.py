@@ -26,14 +26,12 @@ class RoadNetwork:
         Parameters
         ----------
         edges_df:
-            Columns ``from_node``, ``to_node``, ``weight_ds``, ``length_m``
-            (as returned by `fastmob.network.builder.fetch_road_network`
-            / `fetch_rail_network`); any Narwhals-compatible backend.
+            Dataframe in any Narwhals-compatible backend with columns ``from_node``, ``to_node``, ``weight_ds``,
+            ``length_m`` (as returned by `fastmob.network.builder.fetch_road_network` / `fetch_rail_network`).
         nodes_df:
-            Columns ``node_idx``, ``lat``, ``lng`` -- used later for snapping
-            via `fastmob.network.snap.snap_locations_to_graph` (stored
-            as a pyarrow.Table here regardless of input backend, sorted by
-            ``node_idx``); any Narwhals-compatible backend.
+            Dataframe in any Narwhals-compatible backend with columns ``node_idx``, ``lat``, ``lng``. The network
+            stores it as a pyarrow.Table sorted by ``node_idx``, regardless of input backend. Snapping later uses the
+            table via `fastmob.network.snap.snap_locations_to_graph`.
         """
         from fastmob._core import RoadNetworkHandle
 
@@ -72,9 +70,8 @@ class RoadNetwork:
         distances_m : pyarrow.Array
             Route length in metres for each pair.
         connected : pyarrow.Array
-            Boolean array. ``False`` for negative or unsnapped node ids and for
-            pairs in disconnected parts of the graph; fall back to the
-            straight-line (Haversine) distance for those.
+            Boolean array with ``False`` for negative or unsnapped node ids and for pairs in disconnected parts of the
+            graph. Use straight-line (Haversine) distance for those pairs.
         """
         distances, connected = self._handle.batch_distances(
             pa.array(from_nodes, type=pa.int64()), pa.array(to_nodes, type=pa.int64())

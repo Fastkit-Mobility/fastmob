@@ -32,10 +32,9 @@ def uncorrelated_location_entropy(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime, latitude, and longitude columns.
-        A user-ID column is optional; when absent all rows are treated as
-        coming from a single individual (entropy will be 0 everywhere).
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime,
+        latitude, and longitude columns. If the user-ID column is missing, all rows count as visits by one individual
+        and entropy is 0 everywhere.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     lat_col : str or None, optional

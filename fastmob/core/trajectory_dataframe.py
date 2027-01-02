@@ -338,11 +338,10 @@ class TrajDataFrame(BaseDataFrame):
             One of ``"linear"``, ``"cubic_spline"``, ``"kinematic"``, or
             ``"random_walk"``. Default ``"linear"``.
         sampling_rate_s : float, optional
-            Maximum time gap, in seconds, allowed between consecutive points
-            before an interpolated point is inserted. Default ``3600.0``.
+            Maximum gap in seconds between consecutive points before interpolation inserts a point. Default
+            ``3600.0``.
         **method_kwargs
-            Method-specific parameters; see
-            `fastmob.trajectory.interpolate`.
+            See `fastmob.trajectory.interpolate` for method-specific parameters.
 
         Returns
         -------
@@ -393,10 +392,9 @@ class TrajDataFrame(BaseDataFrame):
         Parameters
         ----------
         method : str, optional
-            Only ``"kalman_cv"`` is shipped currently. Default ``"kalman_cv"``.
+            The only available method is ``"kalman_cv"``. Default ``"kalman_cv"``.
         **method_kwargs
-            Method-specific parameters; see
-            `fastmob.trajectory.smooth`.
+            See `fastmob.trajectory.smooth` for method-specific parameters.
 
         Returns
         -------
@@ -440,7 +438,7 @@ class TrajDataFrame(BaseDataFrame):
         Parameters
         ----------
         at :
-            A single timestamp-like, or a sequence of timestamp-likes.
+            A timestamp-like value or a sequence of timestamp-like values.
         method : str, optional
             ``"linear"`` (default) or ``"nearest"``.
 
@@ -483,14 +481,13 @@ class TrajDataFrame(BaseDataFrame):
         Parameters
         ----------
         other :
-            Another trajectory (any Narwhals-compatible eager backend, or a
-            ``TrajDataFrame``). Must represent a single user's point-sequence.
+            Another trajectory (any Narwhals-compatible eager backend, or a ``TrajDataFrame``). Its points must all
+            belong to the same user.
         method : str, optional
             One of ``"dtw"``, ``"frechet"``, ``"hausdorff"``, or ``"lcss"``.
             Default ``"dtw"``.
         **method_kwargs
-            Method-specific parameters; see
-            `fastmob.trajectory.trajectory_distance`.
+            See `fastmob.trajectory.trajectory_distance` for method-specific parameters.
 
         Returns
         -------

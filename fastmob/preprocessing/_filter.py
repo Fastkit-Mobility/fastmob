@@ -159,30 +159,30 @@ def filter(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     max_speed_kmh
-        Parameters for the default ``method="speed"`` algorithm; unused by
-        every other method. See the ``method="speed"`` description below.
+        Parameters for the default ``method="speed"`` algorithm. No other method uses them. See the ``method="speed"``
+        description below.
     include_loops
-        Parameters for the default ``method="speed"`` algorithm; unused by
-        every other method. See the ``method="speed"`` description below.
+        Parameters for the default ``method="speed"`` algorithm. No other method uses them. See the ``method="speed"``
+        description below.
     speed_kmh
-        Parameters for the default ``method="speed"`` algorithm; unused by
-        every other method. See the ``method="speed"`` description below.
+        Parameters for the default ``method="speed"`` algorithm. No other method uses them. See the ``method="speed"``
+        description below.
     max_loop
-        Parameters for the default ``method="speed"`` algorithm; unused by
-        every other method. See the ``method="speed"`` description below.
+        Parameters for the default ``method="speed"`` algorithm. No other method uses them. See the ``method="speed"``
+        description below.
     ratio_max
-        Parameters for the default ``method="speed"`` algorithm; unused by
-        every other method. See the ``method="speed"`` description below.
+        Parameters for the default ``method="speed"`` algorithm. No other method uses them. See the ``method="speed"``
+        description below.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     is_sorted:
         Whether the trajectory is already sorted by user and time, with nulls
         and NaNs removed. Setting this to ``True`` can speed up processing but
@@ -193,27 +193,21 @@ def filter(
         that never passed ``method``), ``"hampel"``, ``"greedy"``,
         ``"smart_greedy"``, or ``"zheng"``.
     **method_kwargs:
-        Method-specific parameters for ``method != "speed"``, forwarded to
-        the matching ``FILTER_METHODS[method]`` preparer.
+        Method-specific parameters for ``method != "speed"``, forwarded to the matching ``FILTER_METHODS[method]``
+        preparer.
 
-        - ``speed``: uses ``max_speed_kmh``, ``include_loops``,
-          ``speed_kmh``, ``max_loop``, ``ratio_max`` above (unchanged from
-          every prior release).
-        - ``hampel``: ``window_size`` (default ``5``) — centered rolling
-          window length, in points, over the per-user consecutive-point
-          speed (km/h) series; ``n_sigma`` (default ``3.0``) — outlier
-          threshold as a multiple of ``1.4826 * MAD(window)``.
-        - ``greedy``: ``max_speed_kmh`` (default ``100.0``) — maximum
-          physically-consistent speed, in km/h, between each point and the
-          immediately preceding point.
-        - ``smart_greedy``: ``max_speed_kmh`` (default ``100.0``) — same
-          consistency threshold as ``greedy``, but keeps the single longest
-          run of mutually consistent points rather than testing fixed
-          adjacent pairs.
-        - ``zheng``: ``max_speed_kmh`` (default ``100.0``) — consistency
-          threshold as above; ``min_seg_size`` (default ``1``) — minimum
-          consecutive-consistent-run length required to keep a segment
-          (shorter runs are dropped in full).
+        - ``speed`` uses ``max_speed_kmh``, ``include_loops``, ``speed_kmh``, ``max_loop``, ``ratio_max`` above, as in
+          every prior release.
+        - For ``hampel``, ``window_size`` (default ``5``) sets the length in points of the centered rolling window on
+          each user's consecutive-point speeds (km/h). The outlier threshold is ``n_sigma`` (default ``3.0``) times
+          ``1.4826 * MAD(window)``.
+        - For ``greedy``, ``max_speed_kmh`` (default ``100.0``) sets the maximum physically consistent speed in km/h
+          between each point and its immediate predecessor.
+        - For ``smart_greedy``, ``max_speed_kmh`` (default ``100.0``) uses the same threshold as ``greedy``. This
+          method keeps only the longest run of mutually consistent points instead of testing fixed adjacent pairs.
+        - For ``zheng``, ``max_speed_kmh`` (default ``100.0``) uses the same consistency threshold. A segment must
+          contain at least ``min_seg_size`` (default ``1``) consecutive consistent points. The method drops shorter
+          runs in full.
 
     Returns
     -------

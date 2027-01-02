@@ -40,6 +40,20 @@ class HttpRangeFile(io.RawIOBase):
         return self.pos
 
     def seek(self, offset: int, whence: int = 0) -> int:
+        """Move the read position and return the new one.
+
+        Parameters
+        ----------
+        offset : int
+            Byte offset from the reference point that ``whence`` selects.
+        whence : int, optional
+            ``0`` (default) for the start of the file, ``1`` for the current position, ``2`` for the end.
+
+        Returns
+        -------
+        int
+            The new absolute position.
+        """
         base = (0, self.pos, self.size)[whence]
         self.pos = base + offset
         return self.pos

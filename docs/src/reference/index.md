@@ -15,9 +15,9 @@ Every public function and class in Fastkit-Mobility, grouped by module. Each mod
 | [Integration](integration.md)<br><span class="muted">Joins with points of interest and events.</span><br>[`join_with_pois`](integration.md#fastmob.integration.join_with_pois), [`join_with_events`](integration.md#fastmob.integration.join_with_events) |
 | [Measures](measures/index.md)<br><span class="muted">Individual, collective, contact-network and evaluation metrics.</span><br>[`radius_of_gyration`](measures/individual.md#fastmob.measures.individual.radius_of_gyration), [`jump_lengths`](measures/individual.md#fastmob.measures.individual.jump_lengths) |
 | [Fitting](fitting.md)<br><span class="muted">Truncated power law, visitation law and daily-location fits.</span><br>[`fit_values_to_truncated_powerlaw`](fitting.md#fastmob.measures.fitting.fit_values_to_truncated_powerlaw) |
-| [Models](models.md)<br><span class="muted">Mobility generation models.</span><br>[`Gravity`](models.md#fastmob.models.gravity.Gravity), [`SpatialEPR`](models.md#fastmob.models.epr.SpatialEPR) |
+| [Models](models.md)<br><span class="muted">Models that generate mobility data.</span><br>[`Gravity`](models.md#fastmob.models.gravity.Gravity), [`SpatialEPR`](models.md#fastmob.models.epr.SpatialEPR) |
 | [Input/output](io.md)<br><span class="muted">Readers and writers for common trajectory formats.</span><br>[`read`](io.md#fastmob.io.file.read), [`load_geolife_trajectories`](io.md#fastmob.io.file.load_geolife_trajectories) |
-| [Privacy](privacy.md)<br><span class="muted">Re-identification risk assessment for trajectories.</span><br>[`location_risk`](privacy.md#fastmob.privacy.location_risk) |
+| [Privacy](privacy.md)<br><span class="muted">Estimate the risk of re-identification from trajectories.</span><br>[`location_risk`](privacy.md#fastmob.privacy.location_risk) |
 | [Data](data.md)<br><span class="muted">Bundled and downloadable datasets.</span><br>[`load_dataset`](data.md#fastmob.data.load_dataset), [`load_geolife`](data.md#fastmob.data.load_geolife) |
 | [Visualization](visualization.md)<br><span class="muted">Interactive ECharts views (`fastmob[vis]`).</span><br>[`fastmob.vis`](visualization.md) |
 
@@ -43,8 +43,8 @@ Every public function and class in Fastkit-Mobility, grouped by module. Each mod
     [Columns and backends](../learn/use-custom-columns-and-dataframe-backends.md)
     for the supported workflow.
 
-## How the modules fit together
+## Relationships between modules
 
 <div class="figure figure-scroll">
-<img src="../assets/images/reference/reference-module-map.png" alt="Module pipeline: raw points flow through data structures and preprocessing, then trajectory, network and integration, then measures, fitting and models, then evaluation, privacy and visualization">
+<img src="../assets/images/reference/reference-module-map.png" alt="Raw points pass through data structures and preprocessing before trajectory, network and integration operations. Measures, fitting and models follow. Evaluation, privacy and visualization come last.">
 </div>

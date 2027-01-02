@@ -136,8 +136,7 @@ class NextLocationPredictor:
             Source data; any Narwhals-compatible eager backend, or a
             `fastmob.core.Staypoints` instance.
         location_col : str, optional
-            Column holding each row's location identifier. Auto-detected
-            when None.
+            Column containing each row's location identifier. Auto-detected when None.
         uid_col : str, optional
             User-ID column. Auto-detected when None; when absent, the whole
             frame is treated as one user.
@@ -281,10 +280,9 @@ class NextLocationPredictor:
         Returns
         -------
         DataFrame
-            One row per user: columns ``[uid_col, location_col]`` holding
-            the top-ranked prediction, in the same backend `fit` was
-            given (use `predict_proba` for ranked
-            candidates/probabilities).
+            The columns ``[uid_col, location_col]`` give the top-ranked prediction for each user, one row per user.
+            The result uses the same backend that `fit` was given. Use `predict_proba` for ranked candidates and
+            probabilities.
         """
         proba = nw.from_native(self.predict_proba(top_k=max(top_k, 1)), eager_only=True)
         top1 = proba.filter(nw.col("rank") == 1).drop("rank", "probability")

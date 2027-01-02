@@ -93,42 +93,36 @@ def interpolate(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     method:
         Name of the interpolation algorithm to run. One of ``"linear"``,
         ``"cubic_spline"``, ``"kinematic"``, or ``"random_walk"``.
     sampling_rate_s:
-        Maximum time gap, in seconds, allowed between consecutive points
-        before an interpolated point is inserted. Default ``3600.0``.
+        Maximum gap in seconds between consecutive points before interpolation inserts a point. Default ``3600.0``.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     **method_kwargs:
-        Method-specific parameters, forwarded to the matching
-        ``INTERPOLATE_METHODS[method]`` preparer.
+        Method-specific parameters, forwarded to the matching ``INTERPOLATE_METHODS[method]`` preparer.
 
-        - ``linear``, ``cubic_spline``: no extra parameters.
-        - ``kinematic``: ``max_speed_kmh`` (default ``300.0``) -- safety
-          clamp; a gap falls back to linear interpolation if the fitted
-          kinematic position implies a speed above this bound from the
-          preceding point.
-        - ``random_walk``: ``step_std_km`` (default ``0.01``) -- half-normal
-          standard deviation, in km, of the random perturbation applied on
-          top of the linear-interpolated base position; ``seed`` (default
-          ``0``) -- RNG seed; each user draws an independent, seed-derived
-          sequence, so results are reproducible but do not attempt to
-          reproduce any other library's own random draws.
+        - ``linear`` and ``cubic_spline`` take no extra parameters.
+        - For ``kinematic``, ``max_speed_kmh`` (default ``300.0``) sets a safety limit. A gap falls back to linear
+          interpolation if the fitted kinematic position implies a speed above this limit from the preceding point.
+        - For ``random_walk``, ``step_std_km`` (default ``0.01``) sets the half-normal standard deviation in km of the
+          random perturbation added to the linearly interpolated position. The RNG seed is ``seed`` (default ``0``).
+          The method derives an independent sequence for each user from this seed. Results are reproducible, with no
+          attempt to match random draws from other libraries.
 
     Returns
     -------
     DataFrame
-        The expanded trajectory (original points, plus any inserted points)
-        in the same backend as input, sorted chronologically per user.
+        The expanded trajectory includes the original points and any inserted points. It uses the input backend and
+        orders points chronologically for each user.
 
     Examples
     --------

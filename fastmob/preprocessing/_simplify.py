@@ -109,49 +109,42 @@ def simplify(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     method:
         Name of the simplification algorithm to run. One of
         ``"douglas_peucker"``, ``"top_down_time_ratio"``, ``"min_distance"``,
         ``"min_time_delta"``, ``"max_distance"``, ``"chan_chin"``, or
         ``"imai_iri"``.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     is_sorted:
         Whether the trajectory is already sorted by user and time. Setting
         this to True can speed up processing but may lead to incorrect
         results if the data is not properly preprocessed.
     **method_kwargs:
-        Method-specific parameters, forwarded to the matching
-        ``SIMPLIFY_METHODS[method]`` preparer. See each algorithm below for
-        its accepted keyword(s) and default.
+        Method-specific parameters, forwarded to the matching ``SIMPLIFY_METHODS[method]`` preparer. See each
+        algorithm below for its accepted keyword(s) and default.
 
-        - ``douglas_peucker``: ``epsilon_km`` (default ``0.001``) — maximum
-          perpendicular distance, in km, a dropped point may deviate from
-          the simplified line.
-        - ``top_down_time_ratio``: ``epsilon_km`` (default ``0.001``) —
-          maximum spatiotemporal distance, in km, between a point and its
-          time-interpolated position on the simplified line.
-        - ``min_distance``: ``min_distance_km`` (default ``0.01``) — minimum
-          distance, in km, required between consecutive kept points.
-        - ``min_time_delta``: ``min_time_delta_s`` (default ``60.0``) —
-          minimum time, in seconds, required between consecutive kept
-          points.
-        - ``max_distance``: ``epsilon_km`` (default ``0.001``) — maximum
-          perpendicular distance, in km, allowed in this single-pass
-          streaming approximation of Douglas-Peucker.
-        - ``chan_chin``: ``epsilon_km`` (default ``0.001``) — maximum
-          perpendicular distance, in km, allowed between an original point
-          and its nearest retained segment.
-        - ``imai_iri``: ``epsilon_km`` (default ``0.001``) — same tolerance
-          as ``chan_chin``, but searching for the true minimum number of
-          retained segments.
+        - For ``douglas_peucker``, ``epsilon_km`` (default ``0.001``) limits the perpendicular distance in km from a
+          dropped point to the simplified line.
+        - For ``top_down_time_ratio``, ``epsilon_km`` (default ``0.001``) limits the spatiotemporal distance in km
+          from a point to its time-interpolated position on the simplified line.
+        - For ``min_distance``, ``min_distance_km`` (default ``0.01``) sets the minimum distance in km between
+          consecutive kept points.
+        - For ``min_time_delta``, ``min_time_delta_s`` (default ``60.0``) sets the minimum time in seconds between
+          consecutive kept points.
+        - For ``max_distance``, ``epsilon_km`` (default ``0.001``) limits the perpendicular distance in km in this
+          single-pass streaming approximation of Douglas-Peucker.
+        - For ``chan_chin``, ``epsilon_km`` (default ``0.001``) limits the perpendicular distance in km from an
+          original point to its nearest retained segment.
+        - ``imai_iri`` uses ``epsilon_km`` (default ``0.001``) as in ``chan_chin`` and searches for the true minimum
+          number of retained segments.
 
     Returns
     -------

@@ -1,14 +1,14 @@
 # Social ties from co-presence (RECAST)
 
-**Question.** Two people being at the same place at the same time may be a friendship or pure chance. How do I tell them apart in sparse mobility data such as phone or transit records?
+**Question.** When a pair of people are in the same place at overlapping times, they may be friends or they may have met by chance. How do I tell them apart in sparse mobility data such as phone or transit records?
 
-This page explains the method (with one short code example) behind [`recast_from_staypoints`](../reference/measures/contact-network.md#fastmob.social.recast_from_staypoints) and the choices that change its result. To run contact networks end to end, open [Contact networks from stays](contact-networks.md). The walkthrough follows the author's blog post [How to find friendships in the city?](https://gustavohsantos.com/blog/how-to-find-friendships-in-the-city/), which applies it to the YJMOB100k data (100,000 people, 75 days, 500 m cells and 30-minute bins; Yabe et al. 2024, provided by Yahoo Japan Corporation).
+This page explains the method (with one short code example) behind [`recast_from_staypoints`](../reference/measures/contact-network.md#fastmob.social.recast_from_staypoints) and the choices that change its result. To run contact networks end to end, open [Contact networks from stays](contact-networks.md). The walkthrough follows the author's blog post [How to find friendships in the city?](https://gustavohsantos.com/blog/how-to-find-friendships-in-the-city/), which applies it to the YJMOB100k data (100,000 people, 75 days, 500 m cells and 30-minute bins). Yahoo Japan Corporation provided the data (Yabe et al. 2024).
 
 ## Concepts
 
 | Term | Meaning |
 | --- | --- |
-| Encounter | Two people stay in the same place at the same time for at least `min_minutes_for_encounter`. |
+| Encounter | A pair of people whose stays at the same place overlap for at least `min_minutes_for_encounter`. |
 | Persistence (regularity) | The share of days on which a pair meets. |
 | Topological overlap | The share of neighbours two people have in common (Jaccard similarity of their contact sets). |
 | Random replica | A synthetic network that keeps each person's number of contacts per day (in expectation) but draws the partners at random. It shows what chance alone produces. |
@@ -30,7 +30,7 @@ The same two features are computed on the observed network and on random replica
 | Regularity above cutoff | Overlap above cutoff | Class |
 | --- | --- | --- |
 | yes | yes | **Friends** |
-| yes | no | **Bridges**: meet often but share no circle, such as colleagues |
+| yes | no | **Bridges**: meet often but do not share a circle, as can happen with colleagues |
 | no | yes | **Acquaintances**: meet rarely, but through common friends |
 | no | no | **Random** encounters |
 
@@ -62,29 +62,29 @@ The call returns a `RecastResult` with one entry per contact: the two users (`so
 | Choice | Effect |
 | --- | --- |
 | `p_rnd` | Smaller values need behaviour more distinct from chance, so fewer friends. |
-| `min_minutes_for_encounter` | A longer minimum drops brief overlaps (default 5; the blog uses 30 for 30-minute bins). |
-| `random_replicates`, `seed` | More replicas steady the cutoffs; fix the seed to reproduce a run. |
-| Data sparsity | Sparse data favours regular ties such as housemates and colleagues; occasional friendships are missed. |
+| `min_minutes_for_encounter` | A longer minimum drops brief overlaps. The default is 5, and the blog uses 30 for 30-minute bins. |
+| `random_replicates`, `seed` | More replicates reduce variation in the cutoffs. Fix the seed to reproduce a run. |
+| Data sparsity | Sparse data favours regular ties such as housemates and colleagues and misses occasional friendships. |
 
-## How it stays fast
+## Encounter search and graph storage
 
 <div class="figure">
-<img src="../assets/blog/recast-encounter-sweep.webp" alt="Stays in one cell sorted by start time, with a heap of active users: each new stay sets a cutoff and pairs with the users still active.">
+<img src="../assets/blog/recast-encounter-sweep.webp" alt="Stays in one cell are sorted by start time. A heap tracks active users. The algorithm uses each new stay to compute a cutoff and pairs it with users still active.">
 </div>
 <p class="figure-caption">Finding encounters in one cell with a sweep line and a min-heap. Figure from the blog post above, © Gustavo H. Santos.</p>
 
 - Stays are bucketed by (day, location), sorted by start, and swept with a min-heap of active users, so only overlapping pairs are ever compared.
-- Each person's neighbours are stored as Roaring bitmaps, which make the daily intersections and unions behind persistence cheap and small in memory; the topological overlap is then computed from a compact sorted-neighbour (CSR) layout.
+- The method stores each person's neighbours as Roaring bitmaps. These reduce time and memory for the daily intersections and unions used to measure persistence. It then computes topological overlap from a compact sorted-neighbour (CSR) layout.
 
 <div class="figure">
-<img src="../assets/blog/recast-roaring-persistence.webp" alt="A source row over three days: intersecting the daily bitmap with the set of already-seen neighbours adds a repeat; the union adds first-time neighbours.">
+<img src="../assets/blog/recast-roaring-persistence.webp" alt="A source row over three days. Intersecting the daily bitmap with the set of already-seen neighbours adds a repeat. The union adds first-time neighbours.">
 </div>
 <p class="figure-caption">Counting repeats with bitmap intersections. Figure from the blog post above, © Gustavo H. Santos.</p>
 
 ## Assumptions to state in your methods
 
-- Being in the same cell at the same time is treated as an encounter; the cell size is a spatial tolerance.
-- Classes are statistical, not ground truth about friendship.
+- The method uses the cell size as a spatial tolerance and treats overlapping stays in the same cell as an encounter.
+- The statistical classes cannot establish whether people are friends.
 - Report the `p_rnd`, minimum duration, number of replicas and seed.
 
 ## Related API

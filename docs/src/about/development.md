@@ -27,9 +27,9 @@ A failing regression test is the most useful report you can send.
 
 ## Enhancement requests
 
-Open an issue describing the problem you want solved, who needs it, a small
-example of how you would like to call it, and any compatibility concerns (for
-instance, a matching function in scikit-mobility).
+Open an issue describing the problem and who needs it solved. Include a short
+example of how you would call the feature and note any compatibility concerns,
+such as a matching function in scikit-mobility.
 
 !!! tip "Discuss large changes first"
 
@@ -39,13 +39,13 @@ instance, a matching function in scikit-mobility).
 
 ## Contribute to the code
 
-The rest of this guide covers the full path: the Git workflow, the development
-environment, how the code is organised, tests, linting, benchmarks and
-documentation.
+The rest of this guide explains how to work with Git and set up your development
+environment. It describes where code belongs and how to test, lint, benchmark
+and document changes.
 
 ### Version control, Git and GitHub
 
-The code lives at [github.com/Fastkit-Mobility/fastmob](https://github.com/Fastkit-Mobility/fastmob). If
+The repository is at [github.com/Fastkit-Mobility/fastmob](https://github.com/Fastkit-Mobility/fastmob). If
 you are new to Git, the
 [GitHub quickstart](https://docs.github.com/en/get-started/quickstart) is a good
 primer.
@@ -66,8 +66,8 @@ primer.
     git switch -c fix/short-description
     ```
 
-4. **Make changes and commit.** Keep commits readable and explain *why* a
-   non-obvious decision was made.
+4. **Make changes and commit.** Write commits that are easy to read and explain
+   *why* you made any decisions that might surprise a reviewer.
 
     ```bash
     git add <files>
@@ -128,10 +128,10 @@ Libraries that Fastkit-Mobility is compared against (scikit-mobility, MovingPand
 ...) have dependency stacks that conflict with a modern environment, so they live in
 **separate environments** that you only create when you need them. The recipes and
 pins are kept in the [`fastmob_benchmarks`](https://github.com/Fastkit-Mobility/fastmob_benchmarks)
-repository. For the scikit-mobility comparison tests, create that environment
-(Python 3.10, for example `bash scripts/setup_benchmark_env.sh skmob --python 3.10`
-from that repository) as `.venv-skmob` in this repository's root, then build the
-extension into it with `bash scripts/rebuild_extension.sh .venv-skmob`.
+repository. For the scikit-mobility comparison tests, create a Python 3.10
+environment named `.venv-skmob` in this repository's root. One way to create it
+is with `bash scripts/setup_benchmark_env.sh skmob --python 3.10` from the benchmarks
+repository. Build the extension into it with `bash scripts/rebuild_extension.sh .venv-skmob`.
 
 ### Structure of the code
 
@@ -164,7 +164,7 @@ fastmob/
 └── licenses/             third-party notices shipped in the Python distribution
 ```
 
-The rest of the ecosystem lives in separate repositories:
+Other parts of the ecosystem are developed in separate repositories:
 
 - [`fastmob-core`](https://github.com/Fastkit-Mobility/fastmob-core): the pure-Rust kernels,
   used here as a crates.io dependency pinned in `fastmob-py/Cargo.toml`.
@@ -190,11 +190,13 @@ The rest of the ecosystem lives in separate repositories:
 
 **Code conventions**
 
-- **One feature per file, with a mirrored test.** `jump_lengths` lives in its own
-  module, and its tests in a matching file under `tests/correctness/` (the test folders
-  are flatter than the package, for example `tests/correctness/individual/test_jump_lengths.py`).
+- **One feature per file, with a mirrored test.** Put each feature in its own
+  module, as with `jump_lengths`, and its tests in a matching file under
+  `tests/correctness/`. The test folders are flatter than the package, as
+  `tests/correctness/individual/test_jump_lengths.py` shows.
 - **Narwhals only.** Do not add `import pandas` or `import polars` to `fastmob/`
-  (a few older spots in `fastmob/core/` and `fastmob/utils/` still do; new ones need maintainer approval).
+  without maintainer approval. A few older spots in `fastmob/core/` and
+  `fastmob/utils/` still import them.
   Accept input with `nw.from_native(df, eager_only=True)`, return the caller's backend
   (`backend=df.implementation`), and use `.to_native()` at the edge.
 - **Python stays out of the hot loop.** Python detects columns, prepares arrays and
@@ -205,9 +207,9 @@ The rest of the ecosystem lives in separate repositories:
   `pyo3_arrow::PyArray`. Do not add NumPy-vs-Arrow branching. Null rows are handled
   inside the kernel (`as_nullable_f64_array` and `arrow_valid_rows`), so do not drop
   nulls globally on the default path.
-- **Reference implementations** to copy: `fastmob/measures/individual/` (for
-  example `radius_of_gyration` and `jump_lengths`) with
-  `fastmob-py/src/measures/individual/`, and `fastmob/preprocessing/_filter.py`.
+- **Code to use as a model.** See `radius_of_gyration` and `jump_lengths` in
+  `fastmob/measures/individual/` with their bindings in
+  `fastmob-py/src/measures/individual/`. Also see `fastmob/preprocessing/_filter.py`.
 - **Adding a measure:** write the kernel in the `fastmob-core` repository, expose it
   in `fastmob-py/`, rebuild with `maturin develop`, add the Python wrapper, re-export it
   from the subpackage `__init__.py` and `fastmob/__init__.py`, add a mirrored
@@ -238,9 +240,9 @@ notebooks (see [Update documentation](#update-documentation)).
 Some tests compare results with other libraries. The scikit-mobility comparisons
 (marker `skmob`) must **not** run in the normal `.venv`: scikit-mobility cannot be
 imported next to a modern Shapely. Build the extension into the comparison
-environment and run them there. The other comparisons read reference results
-committed under `tests/shared/` (for example MovingPandas) or skip themselves when
-their library is missing, so they need no separate environment.
+environment and run the scikit-mobility tests there. The other comparisons can
+run in the normal environment. They read reference results from `tests/shared/`,
+as the MovingPandas tests do, or skip themselves if their library is missing.
 
 ```bash
 bash scripts/rebuild_extension.sh .venv-skmob
@@ -250,19 +252,19 @@ bash scripts/rebuild_extension.sh .venv-skmob
 The GeoLife-backed skmob checks use a small slice of the dataset by default; pass
 `--geolife-mode=full` for the full run.
 
-When comparing with another implementation, state the tolerance you expect.
+When comparing your results with results from another tool, state the tolerance you expect.
 Mobility libraries differ at edge cases, so do not claim exact parity unless the
 function's contract guarantees it.
 
-Every pull request is checked by GitHub Actions (`.github/workflows/CI.yml`: build,
-`cargo machete` for unused Rust dependencies (advisory only), `ruff check`, `pytest`) and is expected to pass before
-it is merged into `main`. The documentation workflow (`docs.yml`) also runs on every
-pull request.
+GitHub Actions runs `.github/workflows/CI.yml` on each pull request. The build,
+`ruff check` and `pytest` are expected to pass before merging into `main`.
+The `cargo machete` check for unused Rust dependencies is advisory only.
+The documentation workflow (`docs.yml`) also runs on each pull request.
 
 ### Formatting and linting
 
 1. **Ruff** lints and formats Python (target Python 3.9, line length 120).
-   `run_lint.sh` checks both; CI runs `ruff check` only.
+   `run_lint.sh` checks both. CI runs just `ruff check`.
 2. **Clippy** lints the Rust bindings with warnings denied (`-D warnings`). The project bans
    `std::collections::HashMap`/`HashSet` in favour of `FxHashMap`/`FxHashSet`.
 3. **Run both with one command:**
@@ -280,17 +282,26 @@ pull request.
     bash scripts/install_git_hooks.sh
     ```
 
-    Hooks can modify files. Stage the changes and commit again. The hooks are a
-    convenience, not a substitute for `run_lint.sh`: run it before you push. If its
-    format check flags a file you did not touch, say so in your pull request instead of
-    reformatting it. Rust formatting (`cargo fmt`) is not enforced by CI.
+    If a hook modifies files, stage the changes and commit again. The hooks help with local checks, and you still need to run `run_lint.sh` before pushing. If its
+    format check flags a file you did not touch, mention it in your pull request
+    without reformatting the file. CI does not enforce Rust formatting (`cargo fmt`).
 
-5. **Let the formatter decide on the lines you touch**, even when it rewrites nearby
-   lines. Do not reformat unrelated code in a feature pull request; if a repository-wide
-   reformat is needed, send it as its own pull request.
-6. **Docstrings** use the NumPy style and document units, input and output schemas,
+5. **Use the formatter on the lines you touch**, even when it rewrites nearby
+   lines. Leave unrelated code alone in a feature pull request. If you need to
+   reformat the whole repository, send a separate pull request.
+6. **Vale** checks Markdown prose with the organization's rules. The `vale-ai-tells`
+   pre-commit hook checks the files you commit, and the `Vale` workflow checks all tracked
+   Markdown on every pull request:
+
+    ```bash
+    pre-commit run vale-ai-tells --all-files
+    ```
+
+    Fix `docs/API_COVERAGE.md` alerts in the docstrings, then regenerate the file.
+
+7. **Docstrings** use the NumPy style and document units, input and output schemas,
    and optional-extra requirements. Examples in docstrings are executed by the test suite.
-7. **Run CI locally** (needs Docker and [`act`](https://github.com/nektos/act)):
+8. **Run CI locally** (needs Docker and [`act`](https://github.com/nektos/act)):
 
     ```bash
     bash scripts/act_test.sh
@@ -319,10 +330,11 @@ bash scripts/serve_docs.sh            # live preview with reload on http://127.0
 pytest tests/docs -q                  # docs checks CI also runs
 ```
 
-You need `uv`, a Rust toolchain and Node.js. Rust is needed because the docs import the compiled extension, so the
-first run compiles it and takes several minutes; Node.js draws the `fastmob-vis` charts. `--strict` makes warnings
-errors, as in CI. Zensical caches its work, so pass `--clean` if a change does not show up. Use Python 3.11 or newer
-for the docs environment.
+You need `uv`, a Rust toolchain and Node.js. The docs import the compiled
+extension. On the first run, allow several minutes for Rust to build it.
+Node.js draws the `fastmob-vis` charts. `--strict` makes warnings errors, as in
+CI. If a change does not show up, pass `--clean` to clear the Zensical cache.
+Use Python 3.11 or newer for the docs environment.
 
 Choose the smallest page type that fits the reader's need:
 
@@ -359,8 +371,8 @@ releases like this:
    `bash scripts/run_correctness.sh`), then `bash scripts/build_release_wheels.sh`
    for the Linux wheels and sdist (it needs Docker and `zig`). macOS and Windows wheels
    are built by CI only.
-2. **Bump the version** in `fastmob-py/Cargo.toml`. It is the single source of truth;
-   `pyproject.toml` reads it.
+2. **Bump the version** in `fastmob-py/Cargo.toml`. This is the only place that defines
+   the version. `pyproject.toml` reads it from there.
 3. **Add the release to the docs:** a new first row, with the release date, in
    `docs/src/release_notes/index.md`, update that page's "Latest release" box by hand, and
    add a `docs/src/release_notes/vX.Y.Z.md` page. Then run `python scripts/sync_docs_version.py`, which copies the version and date

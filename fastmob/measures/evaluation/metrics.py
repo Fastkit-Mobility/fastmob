@@ -38,14 +38,14 @@ def wasserstein_distance(values1: Any, values2: Any) -> float:
     Parameters
     ----------
     values1 : array-like
-        The two samples (they may have different lengths).
+        Input sample. It may differ in length from the other sample.
     values2 : array-like
-        The two samples (they may have different lengths).
+        Input sample. It may differ in length from the other sample.
 
     Returns
     -------
     float
-        Non-negative distance; 0 for identical samples.
+        Non-negative distance, equal to 0 for identical samples.
     """
     v1 = _finite_arrow_array(values1)
     v2 = _finite_arrow_array(values2)

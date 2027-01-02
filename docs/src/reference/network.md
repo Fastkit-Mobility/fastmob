@@ -1,8 +1,8 @@
 # Network
 
-Road/rail-network-constrained distance: build a routable graph from
-Overture Maps transportation data, snap trajectory points to it, and query
-network (not straight-line) distance via a Rust contraction-hierarchy router.
+Build routable road and rail graphs from Overture Maps transportation data.
+Snap trajectory points to the graph to measure distance along the network with
+a Rust contraction-hierarchy router.
 
 <!-- api-table:start -->
 **Build a network**
@@ -23,7 +23,7 @@ network (not straight-line) distance via a Rust contraction-hierarchy router.
 | API | Description | Example |
 | --- | --- | --- |
 | [`snap_locations_to_graph`](#fastmob.network.snap_locations_to_graph) | Snap each tessellation row to its nearest road/rail graph node. | [Snap points to the network](../learn/road-network-analysis.md#snap-points-to-the-network) |
-| [`haversine_m_batch`](#fastmob.network.haversine_m_batch) | Compute distances in metres; prefer `fastmob.utils.haversine`. |  |
+| [`haversine_m_batch`](#fastmob.network.haversine_m_batch) | Compute distances in metres. |  |
 | [`match_trajectory`](#fastmob.network.match_trajectory) | Map-match a trajectory with a directed-edge HMM/Viterbi model. | [Match a GPS trace to roads](../learn/road-network-analysis.md#match-a-gps-trace-to-roads) |
 | [`od_desire_lines`](#fastmob.network.od_desire_lines) | Aggregate OD-pair flows onto the road/rail graph's edges (desire lines). | [Accumulate flows on roads](../learn/road-network-analysis.md#accumulate-flows-on-roads) |
 
@@ -46,8 +46,8 @@ For a worked walk-through (build a network, snap points, compare road and
 straight-line distances, accumulate flows, match a GPS trace) see
 [Road networks: matching, routing and route flows](../learn/road-network-analysis.md) and the concept
 page [Roads, rails and map matching](../learn/network-analysis.md). Node ids passed to the
-distance, route and desire-line functions come from `snap_locations_to_graph`;
-an unsnapped node is `-1`.
+distance, route and desire-line functions come from `snap_locations_to_graph`.
+The value `-1` marks an unsnapped node.
 
 ---
 

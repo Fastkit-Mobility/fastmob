@@ -151,9 +151,8 @@ class MarkovDiaryGenerator:
         Parameters
         ----------
         diary_length : int
-            Length of the diary in time slots (equal to hours when
-            ``granularity_minutes=60``; e.g. 96 slots = one day at 15-min
-            granularity).
+            Length of the diary in time slots. This equals the length in hours when ``granularity_minutes=60``. A day
+            at 15-min intervals uses 96 slots.
         start_date : pandas.Timestamp or datetime
             Starting timestamp for the diary.
         random_state : int or None, optional
@@ -162,12 +161,11 @@ class MarkovDiaryGenerator:
         Returns
         -------
         pandas.DataFrame
-            A dataframe with columns:
+            A dataframe with the following columns.
 
-            - ``datetime`` — timestamp of each location change.
-            - ``abstract_location`` — abstract location identifier (``0`` = home,
-              ``1, 2, …`` = non-home locations in order of decreasing frequency as
-              learned from real data).
+            - ``datetime`` records the timestamp of each location change.
+            - ``abstract_location`` identifies the abstract location. ``0`` is home. ``1, 2, …`` are non-home
+              locations in order of decreasing frequency as learned from real data.
 
         Notes
         -----

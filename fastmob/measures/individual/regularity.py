@@ -41,8 +41,7 @@ def regularity(
     location_id_col : str or None, optional
         Column name for the location ID. Auto-detected if None.
     location_type_col : str or None, optional
-        Column name for the location type / activity purpose.
-        Auto-detected if None; set explicitly to ``None`` to disable.
+        Column name for the location type / activity purpose. The function detects the column if passed None.
 
     Returns
     -------

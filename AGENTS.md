@@ -6,17 +6,17 @@ When the user types `/graphify`, use the installed graphify skill or instruction
 
 Rules:
 - For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- Hooks or incremental updates can leave files under graphify-out/ dirty, and you should still use graphify then. Skip it only if the task concerns stale or incorrect graph output or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- Read graphify-out/GRAPH_REPORT.md only for a broad architecture review or if query/path/explain return too little context.
+- After modifying code, refresh the graph with `graphify update .`. The update uses only the AST and does not incur API charges.
 
 ## Git operations
 
 The workspace permits edits to the working tree but exposes `.git` as read-only
 inside the sandbox. For user-requested staging, commits, or other Git metadata
-writes, request elevated permission directly before running the Git command;
-do not first attempt the command in the sandbox.
+writes, request elevated permission before you run the Git command, without trying it in the
+sandbox first.
 
 ## The AI folder (outside the repo)
 
@@ -35,36 +35,39 @@ normal Markdown pages, including code blocks and saved outputs, with:
 uv run --group docs python scripts/build_notebook_docs.py
 ```
 
-The generated `.md` files and `*_files/` output directories are ignored build
-artifacts. Run the conversion before documentation tests or a local Zensical
-build. Each generated page includes Colab and Binder badges linking to the original
-notebook on `main`.
+Convert the notebooks before running documentation tests or building the site
+locally with Zensical. The generated `.md` files and `*_files/` directories are
+ignored build artifacts. Each generated page links to the original notebook on
+`main` with Colab and Binder badges.
 
 To serve the docs locally and regenerate notebook pages automatically on port
 5178, run `bash scripts/serve_docs.sh`. Override the address with
 `DOCS_DEV_ADDR=127.0.0.1:8000` when needed.
 
-Run and record notebooks on a recent Python, 3.12 or newer (`scripts/run_notebook_isolated.sh`
-defaults to 3.12; set `PYTHON=3.13` for the newest supported). Do not record runs on 3.10 or older.
-Notebooks already recorded on 3.10 are re-run on the next pass.
+Run and record notebooks on Python 3.12 or newer. The default for
+`scripts/run_notebook_isolated.sh` is 3.12. Set `PYTHON=3.13` to select the newest
+supported version. Do not record runs on 3.10 or older. Rerun any notebooks
+recorded on 3.10 on the next pass.
 
 Charts from `fastmob-vis` are saved in a notebook as an `<iframe>` page that embeds ECharts (1.2 MB each).
-After running a notebook with charts, shrink it with `uv run python scripts/compact_vis_outputs.py NOTEBOOK`;
-`scripts/build_notebook_docs.py` then draws each chart as a static SVG with Node.js
-(`scripts/render_echarts_widget.js`), so building the docs needs Node.js and `fastmob-vis`.
-Reference catalogues are grouped by task in `docs/reference_groups.json`;
-`scripts/update_reference_tables.py` fails when the groups and a page's `:::` entries differ.
+After running a notebook with charts, shrink it with `uv run python scripts/compact_vis_outputs.py NOTEBOOK`.
+The docs build needs Node.js and `fastmob-vis` because
+`scripts/build_notebook_docs.py` uses Node.js to draw each chart as a static
+SVG (`scripts/render_echarts_widget.js`).
+The task groups in `docs/reference_groups.json` must match each reference page's
+`:::` entries or `scripts/update_reference_tables.py` fails.
 
 ## Repository boundaries
 
-This repository owns the Python API, its PyO3 extension in `fastmob-py/`, and
-the ecosystem documentation. Kernels live in
-[fastmob-core](https://github.com/Fastkit-Mobility/fastmob-core). The Polars API lives in
-[fastmob-rs](https://github.com/Fastkit-Mobility/fastmob-rs). The optional chart implementation
-lives in [fastmob-vis](https://github.com/Fastkit-Mobility/fastmob-vis).
-[fastmob_benchmarks](https://github.com/Fastkit-Mobility/fastmob_benchmarks) owns performance
-workloads, profiling, figures generated from benchmark results, and comparison
-environments. Python correctness tests and their reference fixtures live here.
+This repository contains the Python API, its PyO3 extension in `fastmob-py/`, and
+the ecosystem documentation. [fastmob-core](https://github.com/Fastkit-Mobility/fastmob-core)
+provides the kernels, and [fastmob-rs](https://github.com/Fastkit-Mobility/fastmob-rs)
+provides the Polars API. [fastmob-vis](https://github.com/Fastkit-Mobility/fastmob-vis)
+provides the optional charts.
+[fastmob_benchmarks](https://github.com/Fastkit-Mobility/fastmob_benchmarks) contains
+the performance workloads, profiling, figures generated from benchmark results,
+and comparison environments. This repository contains the Python correctness tests
+and their reference fixtures.
 
 Keep `.cargo/config.toml` for builds that enable NumKong and retain the notices
 under `licenses/fastmob-core/` in Python distributions. Keep
@@ -94,3 +97,16 @@ Use `scripts/build_release_wheels.sh` to reproduce supported Linux jobs locally.
   register new extension functions in `fastmob-py/src/lib.rs`.
 - Add Python correctness coverage in the matching subtree under
   `tests/correctness/`. Add or update performance workloads in the benchmark repo.
+
+## Writing style
+
+When writing or editing prose:
+
+- Avoid AI vocabulary fingerprints: `delve`, `tapestry`, `multifaceted`,
+  `leverage`, `foster`, `underscores`, `comprehensive`, `robust`
+- Don't open with generic phrases like `In today's rapidly evolving...`
+- Skip hedging (`It's important to note...`) and filler (`in order to`)
+- Use commas or periods instead of em-dashes
+- Cut sycophantic openers: `Great question!` `Absolutely!`
+- Prefer simple words: `use` not `utilize`, `help` not `facilitate`
+- Start paragraphs with your actual point, not rhetorical wind-up

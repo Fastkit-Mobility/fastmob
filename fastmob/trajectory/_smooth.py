@@ -92,36 +92,31 @@ def smooth(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     method:
-        Name of the smoothing algorithm to run. Only ``"kalman_cv"`` is
-        shipped currently.
+        Name of the smoothing algorithm to run. The only available algorithm is ``"kalman_cv"``.
     datetime_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     uid_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     **method_kwargs:
-        Method-specific parameters, forwarded to the matching
-        ``SMOOTH_METHODS[method]`` preparer.
+        Method-specific parameters, forwarded to the matching ``SMOOTH_METHODS[method]`` preparer.
 
-        - ``kalman_cv``: ``process_noise_std_km`` (default ``0.05``) --
-          acceleration-noise standard deviation (km); higher values trust the
-          constant-velocity assumption less, producing less smoothing.
-          ``measurement_noise_std_km`` (default ``0.1``) -- assumed GPS noise
-          standard deviation (km); higher values pull the smoothed path
-          closer to a constant-velocity line.
+        - For ``kalman_cv``, ``process_noise_std_km`` (default ``0.05``) sets the acceleration-noise standard
+          deviation (km). Higher values give less weight to the constant-velocity assumption and reduce smoothing. The
+          parameter ``measurement_noise_std_km`` (default ``0.1``) sets the assumed GPS noise standard deviation (km).
+          Higher values pull the smoothed path closer to a constant-velocity line.
 
     Returns
     -------
     DataFrame
-        The trajectory with smoothed ``lat``/``lng`` values, same row count
-        and order as input, in the same backend as input. Rows with a null
-        latitude/longitude/datetime are left as null (excluded from
-        smoothing per Rule 2, not dropped).
+        The result replaces ``lat``/``lng`` with smoothed values and retains the input row count, order, and backend.
+        Rows with a null latitude/longitude/datetime remain null and stay in the result. Smoothing excludes these rows
+        under Rule 2.
 
     Examples
     --------

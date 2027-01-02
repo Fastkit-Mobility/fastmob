@@ -4,7 +4,7 @@ icon: lucide/network
 
 # RECAST Social Relationships
 
-`fastmob.social` implements RECAST (Random rElationship ClASsifier sTrategy)
+`fastmob.social` uses RECAST (Random rElationship ClASsifier sTrategy)
 for temporal physical contacts inferred from globally assigned staypoints.
 
 `recast_from_staypoints` uses UTC calendar days as its event snapshots. This
@@ -17,7 +17,7 @@ RND probability. This preserves degrees in expectation rather than exactly in
 every replica. The pooled randomized persistence and topological-overlap
 distributions define both thresholds at `p_rnd`.
 
-Every observed aggregate edge is returned as one of:
+RECAST assigns one of these classes to each observed aggregate edge:
 
 - `Friends`: social persistence and social overlap.
 - `Bridges`: social persistence and random-like overlap.
@@ -32,12 +32,12 @@ replica/window work through Rayon. The public API intentionally has no worker
 parameter: use the `RAYON_NUM_THREADS` environment variable to bound the
 process-wide Rayon pool when coordinating CPU use with other workloads.
 
-`validate_recast_from_staypoints` adds the validation artifacts from the paper
-without expanding into its application-specific routing experiments: pooled
-null distributions for the Figure 4 CCDFs, full cumulative clustering curves
-(Figure 3), and random-edge-only clustering curves (Figure 8).  The dedicated
-`temporal_graph_from_staypoints`, `rnd`, and `t_rnd` APIs expose the underlying
-Arrow-backed event graphs for independent inspection.
+`validate_recast_from_staypoints` returns the pooled null distributions for the
+Figure 4 CCDFs and the full cumulative clustering curves (Figure 3). It also
+returns the random-edge-only clustering curves (Figure 8). The function omits the
+paper's application-specific routing experiments. Use the dedicated
+`temporal_graph_from_staypoints`, `rnd`, and `t_rnd` APIs to inspect the
+underlying Arrow-backed event graphs directly.
 
 ## Catalogue
 
@@ -66,7 +66,7 @@ Arrow-backed event graphs for independent inspection.
 
 | API | Description | Example |
 | --- | --- | --- |
-| [`degree_preserving_random_graph`](#fastmob.social.degree_preserving_random_graph) | Sample a random graph whose node degrees match the given degrees in expectation (Chung-Lu model). | [A random baseline](../../learn/contact-networks.md#a-random-baseline) |
+| [`degree_preserving_random_graph`](#fastmob.social.degree_preserving_random_graph) | Sample a random graph whose expected node degrees match the target degrees (Chung-Lu model). | [A random baseline](../../learn/contact-networks.md#a-random-baseline) |
 | [`random_persistence`](#fastmob.social.random_persistence) | Sample the persistence that edges of a degree-preserving random baseline would have. | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
 | [`rnd`](#fastmob.social.rnd) | Generate one randomized copy of a daily contact graph (the paper's RND null model). | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
 | [`t_rnd`](#fastmob.social.t_rnd) | Generate independent randomized replicas of every daily contact graph (the T-RND null model). | [Look inside](../../learn/contact-networks.md#look-inside-daily-graphs-and-their-randomisation) |
@@ -80,7 +80,7 @@ Arrow-backed event graphs for independent inspection.
 | [`RecastClass`](#fastmob.social.RecastClass) | Relationship classes defined by RECAST Algorithm 1. |  |
 | [`RecastResult`](#fastmob.social.RecastResult) | Classification arrays aligned one-for-one with aggregate observed edges. |  |
 | [`RecastResult.mask`](#fastmob.social.RecastResult.mask) | Return a boolean array that is true for the contacts classified as `relationship`. |  |
-| [`RecastTemporalGraph`](#fastmob.social.RecastTemporalGraph) | Packed Arrow event graphs; offsets delimit the edges for each day. |  |
+| [`RecastTemporalGraph`](#fastmob.social.RecastTemporalGraph) | Packed Arrow event graphs with offsets that mark the edges for each day. |  |
 | [`RecastTemporalGraph.event`](#fastmob.social.RecastTemporalGraph.event) | Return the contact graph of time step `index` (one day), raising `IndexError` if out of range. |  |
 | [`RecastEventGraph`](#fastmob.social.RecastEventGraph) | One Arrow-backed, undirected event graph with integer node ids. |  |
 | [`RecastClusteringComparison`](#fastmob.social.RecastClusteringComparison) | Cumulative clustering coefficients for observed G_t and T-RND G^R_t. |  |

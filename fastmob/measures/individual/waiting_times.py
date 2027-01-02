@@ -55,10 +55,8 @@ def waiting_times(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime, latitude, and longitude columns.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime,
+        latitude, and longitude columns. Without a user-ID column, the whole frame represents one individual.
     merge : bool, optional
         When ``True``, return flat waiting times across all users using a
         backend-appropriate array object. When ``False`` (default), return a
@@ -74,12 +72,10 @@ def waiting_times(
     Returns
     -------
     pandas or Polars DataFrame, or array-like
-        When ``merge=False``: one row per user with columns
-        ``[uid_col, "waiting_times"]``; each cell is an array-like sequence of
-        floats (seconds).
-        When ``merge=True``: flat waiting times as a NumPy array for NumPy-backed
-        inputs or a PyArrow array for Arrow-backed inputs.
-        The returned DataFrame backend matches the input backend.
+        With ``merge=False``, the result has one row per user with columns ``[uid_col, "waiting_times"]``. Each cell
+        in the waiting-times column is an array-like sequence of floats (seconds). When ``merge=True``, the result is
+        flat waiting times as a NumPy array for NumPy-backed inputs or a PyArrow array for Arrow-backed inputs. The
+        returned DataFrame backend matches the input backend.
 
     Examples
     --------

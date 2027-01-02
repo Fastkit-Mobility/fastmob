@@ -226,8 +226,7 @@ def build_stvd(
     locations : Locations
         A global-scope `Locations` catalogue (see `Locations.require_global`).
     location_id_col : str, optional
-        Column on ``staypoints`` holding each staypoint's assigned location ID. Default
-        ``"location_id"``.
+        Column on ``staypoints`` that contains each staypoint's assigned location ID. Default ``"location_id"``.
 
     Returns
     -------

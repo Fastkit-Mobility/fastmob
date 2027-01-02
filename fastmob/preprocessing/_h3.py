@@ -37,13 +37,13 @@ def latlng_to_h3(
     Parameters
     ----------
     traj:
-        Trajectory dataframe; any Narwhals-compatible eager backend.
+        Trajectory dataframe in any Narwhals-compatible eager backend.
     resolution:
         H3 resolution, 0-15.
     lat_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     lng_col
-        Explicit column name overrides; auto-detected when None.
+        Explicit column name overrides. The function detects the columns when passed None.
     output_col:
         Name of the new column holding the H3 cell index.
 
@@ -107,11 +107,9 @@ def h3_to_latlng(
     Parameters
     ----------
     traj:
-        Dataframe containing an H3 cell column; any Narwhals-compatible eager
-        backend.
+        Dataframe in any Narwhals-compatible eager backend with an H3 cell column.
     h3_col:
-        Name of the input column containing native unsigned integer H3 cell
-        indexes.
+        Name of the input column with H3 cell indexes stored as native unsigned integers.
     lat_col
         Names of the output columns containing the cell-center latitude and
         longitude.

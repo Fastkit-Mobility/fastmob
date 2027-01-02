@@ -188,11 +188,11 @@ def daily_activity_distribution(
     visits : dataframe
         Visits with an activity (purpose) column and start and end timestamps.
     activity_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     start_time_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     end_time_col : str, optional
-        Column names; auto-detected when ``None``.
+        Column names. The function detects them when passed ``None``.
     bin_size_minutes : int, optional
         Width of the time bins in minutes. Default 10.
     day_col : optional
@@ -203,8 +203,8 @@ def daily_activity_distribution(
     Returns
     -------
     tuple
-        ``(matrix, activities, bins)``: ``matrix`` has one row per purpose and one column per time bin, in
-        percent; ``activities`` lists the purposes (the rows); ``bins`` is the number of bins in a day.
+        In ``(matrix, activities, bins)``, ``matrix`` gives percentages with one row per purpose and one column per
+        time bin. The row labels are in ``activities``. The value of ``bins`` is the number of bins in a day.
     """
     if bin_size_minutes <= 0 or 1440 % bin_size_minutes != 0:
         raise ValueError("bin_size_minutes must be a positive divisor of 1440")
@@ -317,15 +317,15 @@ def activity_transition_matrix(
     day_col : str or None, optional
         Column name for the day-of-week string. Auto-detected if None.
     day_filter : str or None, optional
-        One of ``None`` (all days), ``"weekdays"`` (Mon–Fri only), or
-        ``"weekends"`` (Sat–Sun only). When not None, ``day_col`` must be
+        One of ``None`` (all days), ``"weekdays"`` (Mon to Fri only), or
+        ``"weekends"`` (Sat to Sun only). When not None, ``day_col`` must be
         resolvable.
 
     Returns
     -------
     DataFrame
-        Transition matrix as percentages, in the same backend as ``visits``,
-        with an ``activity`` label column plus one column per target activity.
+        The transition matrix reports percentages and uses the same backend as ``visits``. It has an ``activity``
+        label column and one column per target activity.
 
     Raises
     ------

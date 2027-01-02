@@ -8,12 +8,12 @@ This page explains the ideas and the choices you must make. To run them on real 
 
 | Term | Meaning |
 | --- | --- |
-| Fix | One recorded position: person, time, latitude, longitude. |
-| Outlier | A fix flagged as a recording error. The default `speed` filter flags a fix that would need an impossible speed to reach from its neighbours; the other filters use other criteria. |
-| Observation gap | A pause in recording, for example a switched-off device. The person kept moving; the data did not. |
+| Fix | One recorded position with a person, time, latitude and longitude. |
+| Outlier | A fix flagged as a recording error. The default `speed` filter flags a fix that would need an impossible speed to reach from its neighbours. The other filters use different criteria. |
+| Observation gap | A pause in recording, such as when a device is switched off. The person kept moving while the device stopped recording. |
 | Segment | A continuous stretch of recording. Each person's segment numbers restart at 0. |
 
-## What the operations do
+## Cleaning and segmentation operations
 
 <div class="figure">
 <img src="../assets/paper/fig-preprocessing-ops.svg" alt="A synthetic track with outliers, a stop and a recording gap, shown after each operation: filtering outliers, segmenting at gaps, compressing, simplifying, interpolating and smoothing.">
@@ -28,13 +28,13 @@ This page explains the ideas and the choices you must make. To run them on real 
 | --- | --- | --- |
 | `speed` (default) | a fix that implies a speed above the limit from its neighbours | `max_speed_kmh=500`; choose it from the fastest transport mode in your data (a walking-only study needs a far lower limit) |
 | `hampel` | a speed that is far from the median speed of nearby points | `window_size=5`, `n_sigma=3` |
-| `greedy` | a point inconsistent with the one before it at a given speed | `max_speed_kmh=100` |
-| `smart_greedy` | the same test, keeping the longest run of mutually consistent points | `max_speed_kmh=100` |
+| `greedy` | a point that requires a speed above the limit to reach from the previous point | `max_speed_kmh=100` |
+| `smart_greedy` | points outside the longest run of mutually consistent points under the same speed test | `max_speed_kmh=100` |
 | `zheng` | points outside runs of consistent points, with a minimum run length | `max_speed_kmh=100`, `min_seg_size=1` |
 
 ### Splitting traces: `segment`
 
-`segment` never drops rows: it adds a `segment_id`, restarting at 0 for each person. The default method is `value_change`, which needs a column to watch (`col_name`); the others work from time and position alone.
+`segment` adds a `segment_id` that restarts at 0 for each person. It never drops rows. The default method, `value_change`, needs a column to watch (`col_name`). The other methods use only time and position.
 
 | Method | A new segment starts when | Main setting (default) |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Example: the `angle_change` method on one GPS day. `segment(day, method="angle_c
 <div class="figure">
 <img src="../assets/blog/mpd-angle_rule.webp" alt="A GPS drive where a new segment starts each time the heading changes by at least 45 degrees compared with the heading at the start of the current segment.">
 </div>
-<p class="figure-caption">The angle rule: a point starts a new segment when its heading differs from the segment's starting heading by at least the threshold. Figure from the blog post above, © Gustavo H. Santos.</p>
+<p class="figure-caption">A point starts a new segment when its heading differs from the segment's starting heading by at least the threshold. Figure from the blog post above, © Gustavo H. Santos.</p>
 
 ### Thinning the data
 

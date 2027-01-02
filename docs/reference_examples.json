@@ -195,9 +195,9 @@
   "title": "Fill recording gaps"
  },
  "fastmob.core.trajectory_dataframe.TrajDataFrame.interpolate_at": {
-  "anchor": "ask-for-a-position-at-a-given-time",
+  "anchor": "interpolate-a-position-at-a-timestamp",
   "page": "learn/process-trajectories.md",
-  "title": "Ask for a position at a given time"
+  "title": "Interpolate a position at a timestamp"
  },
  "fastmob.core.trajectory_dataframe.TrajDataFrame.jump_lengths": {
   "anchor": "summaries-from-the-same-object",
@@ -1155,9 +1155,9 @@
   "title": "Fill recording gaps"
  },
  "fastmob.trajectory.interpolate_at": {
-  "anchor": "ask-for-a-position-at-a-given-time",
+  "anchor": "interpolate-a-position-at-a-timestamp",
   "page": "learn/process-trajectories.md",
-  "title": "Ask for a position at a given time"
+  "title": "Interpolate a position at a timestamp"
  },
  "fastmob.trajectory.smooth": {
   "anchor": "smooth-gps-noise",

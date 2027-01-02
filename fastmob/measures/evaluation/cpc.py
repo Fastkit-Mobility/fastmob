@@ -219,8 +219,8 @@ def common_part_of_commuters(
     Parameters
     ----------
     observed : Trips, FlowDataFrame or DataFrame
-        Two ``Trips`` tables (each trip counts 1) or two flow tables (weighted by their flow column). Both must be
-        of the same kind; a ``FlowDataFrame`` can be compared with an ordinary dataframe.
+        Two ``Trips`` tables (each trip counts 1) or two flow tables (weighted by their flow column). Both must be of
+        the same kind. You can compare a ``FlowDataFrame`` with an ordinary dataframe.
     predicted : Trips, FlowDataFrame or DataFrame
         The second table, as above.
     observed_columns : mapping of str to str, optional

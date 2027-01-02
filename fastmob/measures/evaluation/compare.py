@@ -23,7 +23,7 @@ from .metrics import wasserstein_distance
 
 @dataclass(frozen=True)
 class ComparisonResult:
-    """Result of `compare_to`: an overall value and, if grouped, a per-group breakdown."""
+    """Result of `compare_to` with an overall value. Grouped comparisons also include a breakdown by group."""
 
     overall: float
     groups: list[tuple[Any, float]] | None = None

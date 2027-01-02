@@ -15,7 +15,7 @@ from .speeds import (
 
 
 def haversine_m_batch(lat1, lng1, lat2, lng2):
-    """Compute distances in metres; prefer ``fastmob.utils.haversine``."""
+    """Compute distances in metres. Prefer ``fastmob.utils.haversine``."""
     from fastmob.utils import haversine
 
     return haversine(lat1, lng1, lat2, lng2)

@@ -4,9 +4,9 @@ icon: lucide/route
 
 # Triplegs
 
-`Triplegs` summarizes one movement segment between consecutive staypoints. Each
-row describes a door-to-door segment rather than its raw point geometry, making
-it suitable for mode classification and trip aggregation.
+`Triplegs` summarises one movement segment between consecutive staypoints. Each row describes
+a door-to-door segment for mode classification and trip aggregation, without the
+underlying point geometry.
 
 ## Catalogue
 

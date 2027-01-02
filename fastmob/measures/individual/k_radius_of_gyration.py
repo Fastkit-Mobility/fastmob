@@ -43,10 +43,8 @@ def k_radius_of_gyration(
     Parameters
     ----------
     traj : dataframe
-        Trajectory data; any Narwhals-compatible eager dataframe (pandas,
-        polars, ...).  Must have columns for datetime, latitude, and longitude.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory data in any Narwhals-compatible eager dataframe (pandas, polars, ...). It must have columns for
+        datetime, latitude, and longitude. Without a user-ID column, the whole frame represents one individual.
     k : int, optional
         Number of most-visited locations to consider.  Defaults to 2.
         Valid range: :math:`[2, +\\infty)`.

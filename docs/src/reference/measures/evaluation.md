@@ -7,7 +7,7 @@ icon: lucide/chart-line
 <!-- api-table:start -->
 | API | Description | Example |
 | --- | --- | --- |
-| [`ComparisonResult`](#fastmob.measures.evaluation.ComparisonResult) | Result of `compare_to`: an overall value and, if grouped, a per-group breakdown. |  |
+| [`ComparisonResult`](#fastmob.measures.evaluation.ComparisonResult) | Result of `compare_to` with an overall value. |  |
 | [`common_part_of_commuters`](#fastmob.measures.evaluation.common_part_of_commuters) | Return the common part of commuters (CPC) between observed and predicted flows. | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |
 | [`common_part_of_commuters_distance`](#fastmob.measures.evaluation.common_part_of_commuters_distance) | Compare the trip-distance distributions of two sets of trips (CPCD). | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |
 | [`common_part_of_links`](#fastmob.measures.evaluation.common_part_of_links) | Return the common part of links (CPL) between observed and predicted flows. | [Common part of commuters and links](../../learn/fit-and-evaluate.md#common-part-of-commuters-and-links) |
@@ -15,7 +15,7 @@ icon: lucide/chart-line
 | [`compare_to`](#fastmob.measures.evaluation.compare_to) | Compare `value_col` between two dataframes, optionally grouped by `group_col`. | [Compare by group](../../learn/fit-and-evaluate.md#compare-by-group) |
 | [`information_gain`](#fastmob.measures.evaluation.information_gain) | Return the information gain (KL divergence variant) of true over pred. | [Information and distribution metrics](../../learn/fit-and-evaluate.md#information-and-distribution-metrics) |
 | [`jensen_shannon_divergence`](#fastmob.measures.evaluation.jensen_shannon_divergence) | Return Jensen-Shannon divergence between two distributions. | [Information and distribution metrics](../../learn/fit-and-evaluate.md#information-and-distribution-metrics) |
-| [`kullback_leibler_divergence`](#fastmob.measures.evaluation.kullback_leibler_divergence) | Return the Kullback–Leibler divergence \(D_\mathrm{KL}(\mathrm{true}\,\\|\,\mathrm{pred})\). | [Information and distribution metrics](../../learn/fit-and-evaluate.md#information-and-distribution-metrics) |
+| [`kullback_leibler_divergence`](#fastmob.measures.evaluation.kullback_leibler_divergence) | Return the Kullback-Leibler divergence \(D_\mathrm{KL}(\mathrm{true}\,\\|\,\mathrm{pred})\). | [Information and distribution metrics](../../learn/fit-and-evaluate.md#information-and-distribution-metrics) |
 | [`max_error`](#fastmob.measures.evaluation.max_error) | Return the maximum signed error max(true_i - pred_i). | [Error metrics on matched flows](../../learn/fit-and-evaluate.md#error-metrics-on-matched-flows) |
 | [`mse`](#fastmob.measures.evaluation.mse) | Return the mean squared error between true and predicted values. | [Error metrics on matched flows](../../learn/fit-and-evaluate.md#error-metrics-on-matched-flows) |
 | [`nrmse`](#fastmob.measures.evaluation.nrmse) | Return the normalized root mean squared error (RMSE / sum(true)). | [Error metrics on matched flows](../../learn/fit-and-evaluate.md#error-metrics-on-matched-flows) |

@@ -43,10 +43,8 @@ def uncorrelated_entropy(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime, latitude, and longitude columns.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime,
+        latitude, and longitude columns. Without a user-ID column, the whole frame represents one individual.
     normalize : bool, optional
         When True, divide the Shannon entropy by \\(\\log_2(n_\\mathrm{distinct})\\)
         to normalise into ``[0, 1]``.  Default False.

@@ -48,10 +48,8 @@ def radius_of_gyration(
     Parameters
     ----------
     traj : dataframe
-        Trajectory data; any Narwhals-compatible eager dataframe (pandas,
-        polars, …).  Must have columns for datetime, latitude, and longitude.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory data in any Narwhals-compatible eager dataframe (pandas, polars, …). It must have columns for
+        datetime, latitude, and longitude. Without a user-ID column, the whole frame represents one individual.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     lat_col : str or None, optional

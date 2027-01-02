@@ -81,15 +81,13 @@ def cluster_trajectory_shapes(
     lng_col: str | None = None,
     datetime_col: str | None = None,
 ) -> np.ndarray:
-    """Cluster a list of independent trajectories by their overall shape.
+    """Cluster a list of independent trajectories by the geometry of their paths.
 
     Parameters
     ----------
     trajectories : Sequence
-        Each element is a single trajectory: any Narwhals-compatible eager
-        dataframe (or `TrajDataFrame`) representing one user's/one trip's
-        point sequence. Must have at least 2 points and no more than one
-        distinct user.
+        Each element is one trajectory in any Narwhals-compatible eager dataframe (or `TrajDataFrame`), representing
+        one user's or one trip's point sequence. It must have at least 2 points and no more than one distinct user.
     depth : int, optional
         Number of distance-geometry levels (signature length is
         ``depth * (depth + 1) // 2``). Higher values capture finer shape
@@ -99,23 +97,19 @@ def cluster_trajectory_shapes(
         (values are in ``[0, 1]``, so a typical ``epsilon`` is a small
         fraction like ``0.05``). Default ``0.05``.
     min_cluster_size : int, optional
-        DBSCAN minimum points per cluster; must be ``>= 2``. Default ``2``.
+        DBSCAN minimum points per cluster. Must be ``>= 2``. Default ``2``.
     lat_col : str, optional
-        Explicit column name overrides; auto-detected per trajectory when
-        None.
+        Explicit column name overrides. The function detects columns separately for each trajectory when passed None.
     lng_col : str, optional
-        Explicit column name overrides; auto-detected per trajectory when
-        None.
+        Explicit column name overrides. The function detects columns separately for each trajectory when passed None.
     datetime_col : str, optional
-        Explicit column name overrides; auto-detected per trajectory when
-        None.
+        Explicit column name overrides. The function detects columns separately for each trajectory when passed None.
 
     Returns
     -------
     numpy.ndarray
-        One cluster label per input trajectory, in input order. ``-1``
-        marks DBSCAN noise (an outlier shape), matching
-        `fastmob.preprocessing.cluster`'s convention.
+        One cluster label per input trajectory, in input order. ``-1`` marks a trajectory that DBSCAN classifies as
+        noise because its path is an outlier, matching the convention of `fastmob.preprocessing.cluster`.
 
     Examples
     --------
@@ -171,8 +165,7 @@ def cluster_trajectory_shapes_from_segments(
     Parameters
     ----------
     traj : dataframe
-        A dataframe already carrying a segment/group id column (e.g. the
-        output of `fastmob.preprocessing.segment`).
+        A dataframe with an existing segment/group id column (e.g. the output of `fastmob.preprocessing.segment`).
     segment_col : str, optional
         Column identifying which rows belong to the same trajectory.
         Default ``"segment_id"``.

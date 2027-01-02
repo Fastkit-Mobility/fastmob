@@ -6,16 +6,16 @@ The numbers are environment-specific, so read them as benchmark evidence for the
 
 ## Summary
 
-| Suite | Compared with | Data | Hardware | Headline result |
+| Suite | Compared with | Data | Hardware | Main result |
 |---|---|---|---|---|
-| [Individual and collective measures](#measures) | scikit-mobility | 4M Brightkite check-ins | Core i7-10700 | individual measures about 190x to 2,700x faster; two scikit-mobility measures time out; slower than scikit-mobility on `visits_per_location` with pandas (1.28 s against 1.18 s); `visits_per_time_unit` only 2.6x faster |
+| [Individual and collective measures](#measures) | scikit-mobility | 4M Brightkite check-ins | Core i7-10700 | Individual measures run about 190x to 2,700x faster, and two scikit-mobility measures time out. With pandas, `visits_per_location` is slower than scikit-mobility (1.28 s against 1.18 s). The speed-up for `visits_per_time_unit` is only 2.6x. |
 | [Preprocessing](#preprocessing) | scikit-mobility, MovingPandas, PTRAIL, MoveTK | 4M GeoLife points | Xeon Silver 4316 | see figure; MovingPandas times out on Douglas-Peucker simplification |
 | [Preprocessing, full GeoLife](#preprocessing-on-full-geolife) | scikit-mobility, MovingPandas, PTRAIL | full GeoLife, 24.9M points | Ryzen 9 9950X3D | 40x to 2,800x faster where a competitor finishes; MovingPandas times out on seven operations |
 | [MoveTK C++ suites](#movetk-c-outliers-and-simplification) | MoveTK | 4M GeoLife points | i7-10700, Ryzen 9 9950X3D, Xeon Silver 4316 | Chan-Chin and Imai-Iri cost 16 to 31 s in MoveTK, with no Fastkit-Mobility counterpart |
 | [Staypoints and locations](#staypoints-and-locations) | trackintel | full GeoLife, 24.9M points | Core i7-10700 | staypoints 0.86 s against 316 s |
-| [Next-location model](#next-location-model) | HuMobi | YJMob100K, 111.5M rows | Ryzen 9 9950X3D | fit 5-6x and predict 39-46x faster on YJMob100K; on Brightkite the pandas fit is only 1.7x faster |
+| [Next-location model](#next-location-model) | HuMobi | YJMob100K, 111.5M rows | Ryzen 9 9950X3D | On YJMob100K the fit is 5-6x faster and prediction is 39-46x faster. The pandas fit on Brightkite is only 1.7x faster. |
 | [Single function, every library](#one-function-every-library) | eight other libraries | 4M Brightkite check-ins | Core i7-10700 | `jump_lengths`; MoveTK ties at small sizes |
-| [Generative models](#generative-models) | scikit-mobility | 1,000 to 10,000 locations, up to 10,000 agents | Core i7-10700 | EPR variants 70x to 180x faster; Gravity 1.5x to 1.7x and Radiation 2.5x to 3x faster; GeoSim, STS-EPR and Markov Diary 1.5x to 6x faster; Gravity uses more memory at 10,000 locations |
+| [Generative models](#generative-models) | scikit-mobility | 1,000 to 10,000 locations, up to 10,000 agents | Core i7-10700 | EPR variants are 70x to 180x faster. Gravity is 1.5x to 1.7x faster but uses more memory at 10,000 locations. Radiation is 2.5x to 3x faster. GeoSim, STS-EPR and Markov Diary are 1.5x to 6x faster. |
 | [Across CPUs](#across-cpus) | trackintel (staypoints) | Brightkite, GeoLife, YJMob100K | i7-10700, Ryzen 9 9950X3D | same ordering on both CPUs; absolute times differ |
 | [Road network](#road-network) | TransBigData, stplanr with OSRM | GeoLife Beijing | Core i7-10700 | much faster distances, routes and CH preparation; slower fetch-and-extract build |
 | [Privacy risk](#privacy) | scikit-mobility | toy trajectories repeated 30x | Core i7-10700 | see figure |
@@ -26,11 +26,11 @@ The numbers are environment-specific, so read them as benchmark evidence for the
 
 | Item | Value |
 |---|---|
-| Hardware | Intel Core i7-10700 (16 threads) unless stated; Intel Xeon Silver 4316 (40 threads) for preprocessing and SparkMobility; AMD Ryzen 9 9950X3D for the next-location suite. A single figure never mixes machines. Most suites were also run on the Ryzen and the Xeon, and those results are in the raw repository. |
-| Python | 3.12 for Fastkit-Mobility (3.13 on the Xeon preprocessing run). Each competitor runs in its own environment: scikit-mobility, for instance, ran on 3.10 in the privacy suite and 3.11 elsewhere. |
+| Hardware | Unless stated otherwise, the benchmarks use an Intel Core i7-10700 (16 threads). Preprocessing and SparkMobility use an Intel Xeon Silver 4316 (40 threads), and the next-location suite uses an AMD Ryzen 9 9950X3D. Each figure uses data from only one machine. The raw repository includes results for most suites on the Ryzen and the Xeon as well. |
+| Python | 3.12 for Fastkit-Mobility (3.13 on the Xeon preprocessing run). Each competitor runs in its own environment. Scikit-mobility ran on 3.10 in the privacy suite and on 3.11 elsewhere. |
 | Timing | Average wall-clock time of repeated runs, with data loading excluded. The `jump_lengths` competitors are timed by `hyperfine` with the interpreter start-up and import baseline subtracted. |
-| Memory | Peak resident memory above a load-only baseline. A bar labelled `<0.1 MB` means the operation stayed below what the method can resolve, not that it used no memory. |
-| Input order | The measures figures use time-sorted input; preprocessing and SparkMobility use raw (unsorted) input. |
+| Memory | Peak resident memory above a load-only baseline. A bar labelled `<0.1 MB` means the operation stayed below what the method can resolve. The operation may still have used memory. |
+| Input order | The measures figures use time-sorted input. Preprocessing and SparkMobility use raw (unsorted) input. |
 | Timeouts | 900 s for measures (3,600 s for `uncorrelated_location_entropy`). Preprocessing used 900 s per case (10,800 s for the full-GeoLife run); MovingPandas was rerun with 32,000 s and its Douglas-Peucker simplification still exceeded it. No SparkMobility case timed out. |
 | Datasets | Brightkite (about 4M check-ins; scikit-mobility received 3,999,891 rows, Fastkit-Mobility 4,000,000), GeoLife (24.9M points in full) and YJMob100K (111.5M rows in full). |
 
@@ -78,7 +78,7 @@ Memory ratios are shown only when Fastkit-Mobility uses at least 5 MB, because s
 
 ## Preprocessing
 
-MoveTK appears for operations it implements. Its Douglas-Peucker time (1.97 s) is its total minus its own file-parsing baseline and is not measured on the same boundary as the Fastkit-Mobility bars, so it is not a like-for-like win. MovingPandas timed out on that operation. Fastkit-Mobility times come from the 2026-08 table record (`preprocessing_benchmarks.json`); later per-case checkpoints from an unreleased development build are not used.
+The comparison includes MoveTK wherever it provides the operation. Its Douglas-Peucker time (1.97 s) is the total time minus its own file-parsing baseline. The timing includes different steps than the Fastkit-Mobility bars, which prevents a direct speed comparison. MovingPandas timed out on that operation. Fastkit-Mobility times come only from the 2026-08 table record (`preprocessing_benchmarks.json`). The later per-case checkpoints from an unreleased development build are excluded.
 
 ![Preprocessing, execution time](../assets/benchmarks/preprocessing-speed.png)
 
@@ -86,13 +86,13 @@ MoveTK appears for operations it implements. Its Douglas-Peucker time (1.97 s) i
 
 ## Preprocessing on full GeoLife
 
-The same operations (apart from `cluster`) on the whole GeoLife dataset (24.9M points, six times the 4M slice above) on the Ryzen 9 9950X3D, with raw input order. Fastkit-Mobility finishes every plotted operation in about one to two seconds. `cluster` is not plotted because scikit-mobility errored on it at this size (Fastkit-Mobility took 15.7 s with pandas and 1.8 s with Polars). MovingPandas exceeded the 10,800 s budget on seven operations (Douglas-Peucker, top-down time ratio and max-distance simplification, the angle-change, stop and value-change segmenters, and the Kalman smoother), shown as *timeout*. Memory is not plotted: MovingPandas, PTRAIL and the pandas backend report near-zero deltas while Polars and scikit-mobility report gigabytes, which reflects how each is measured rather than a real ratio, so the figure would mislead.
+The same operations (apart from `cluster`) on the full GeoLife dataset (24.9M points, six times the 4M slice above) on the Ryzen 9 9950X3D, with raw input order. Fastkit-Mobility finishes every plotted operation in about one to two seconds. `cluster` is not plotted because scikit-mobility errored on it at this size (Fastkit-Mobility took 15.7 s with pandas and 1.8 s with Polars). MovingPandas exceeded the 10,800 s budget on seven operations (Douglas-Peucker, top-down time ratio and max-distance simplification, the angle-change, stop and value-change segmenters, and the Kalman smoother), shown as *timeout*. Memory is not plotted: MovingPandas, PTRAIL and the pandas backend report near-zero deltas while Polars and scikit-mobility report gigabytes, which reflects how each is measured rather than a real ratio, so the figure would mislead.
 
 ![Preprocessing on full GeoLife, execution time](../assets/benchmarks/preprocessing-full-speed.png)
 
 ## MoveTK (C++): outliers and simplification
 
-MoveTK is a C++ library, so these suites run its compiled example programs and measure them with GNU `time`, averaged over three runs on a 4M-row GeoLife slice (simplification uses coordinates projected to local planar kilometres, with a 0.05 km tolerance). Each MoveTK time includes parsing the CSV, so a parse-only baseline is listed; the preprocessing figure above uses the net value (total minus baseline) for MoveTK. `smart_greedy` is excluded because MoveTK did not finish it at 100k rows within five minutes. Chan-Chin and Imai-Iri have no Fastkit-Mobility counterpart and are close to each other because MoveTK's Imai-Iri uses Chan-Chin to create edges.
+For the C++ library MoveTK, these suites run the compiled example programs and use GNU `time` to measure them. The times are averages of three runs on a 4M-row GeoLife slice. Simplification uses coordinates projected to local planar kilometres, with a 0.05 km tolerance. Each MoveTK time includes CSV parsing. A separate row gives the parse-only baseline. The preprocessing figure above subtracts this baseline from the total for MoveTK. `smart_greedy` is excluded because MoveTK did not finish it at 100k rows within five minutes. Chan-Chin and Imai-Iri have no Fastkit-Mobility counterpart. Their times are close because MoveTK's Imai-Iri uses Chan-Chin to create edges.
 
 | Seconds (total, including parsing) | Core i7-10700 | Ryzen 9 9950X3D | Xeon Silver 4316 |
 |---|---:|---:|---:|
@@ -104,7 +104,7 @@ MoveTK is a C++ library, so these suites run its compiled example programs and m
 | Simplification: Chan-Chin | 16.09 | 18.01 | 30.93 |
 | Simplification: Imai-Iri | 16.34 | 18.07 | 29.40 |
 
-For comparison, reading the outliers CSV takes 1.33 s (pandas) and 0.22 s (Polars) on the i7, 0.80 s and 0.20 s on the Ryzen, and 2.41 s and 0.36 s on the Xeon; the simplification CSV takes 1.39 s and 0.21 s, 0.83 s and 0.20 s, and 2.02 s and 0.27 s. On the Xeon, Fastkit-Mobility's algorithm-only times on the preprocessing input are 1.42 s (pandas) and 1.12 s (Polars) for greedy outliers, 1.36 s and 1.12 s for Zheng, and 3.25 s and 2.74 s for Douglas-Peucker. These are measured on a wider file and after loading, so they are not additive with the table; treat them as a scale reference, not an exact ratio. MoveTK's single-threaded programs run faster on the CPUs with the higher per-core clock, which is why the 16-thread i7 beats the 40-thread Xeon.
+Reading the outliers CSV takes 1.33 s (pandas) and 0.22 s (Polars) on the i7, 0.80 s and 0.20 s on the Ryzen, and 2.41 s and 0.36 s on the Xeon. In the same order, reading the simplification CSV takes 1.39 s and 0.21 s, 0.83 s and 0.20 s, and 2.02 s and 0.27 s. On the Xeon, Fastkit-Mobility's algorithm-only times on the preprocessing input are 1.42 s (pandas) and 1.12 s (Polars) for greedy outliers, 1.36 s and 1.12 s for Zheng, and 3.25 s and 2.74 s for Douglas-Peucker. The algorithm-only timings start after loading and use a wider file. Use them to compare the approximate scale of the timings. The different inputs and timing boundaries prevent adding them to the table values or calculating an exact ratio. MoveTK's single-threaded programs run faster on the 16-thread i7 than on the 40-thread Xeon because the i7 has a higher per-core clock.
 
 ## Staypoints and locations
 
@@ -114,7 +114,7 @@ Compared with trackintel on the full GeoLife dataset (single runs). Only stages 
 
 ## Next-location model
 
-`NextLocationPredictor` compared with HuMobi's Markov chain. These runs were recorded on the Ryzen host and the absolute times may carry some disk contention. Fastkit-Mobility predicts the most frequent next location, while HuMobi draws from the transition frequencies, so the predicted locations are not expected to match one by one.
+`NextLocationPredictor` compared with HuMobi's Markov chain. These runs were recorded on the Ryzen host, where disk contention may have affected the absolute times. Fastkit-Mobility predicts the most frequent next location, while HuMobi draws from the transition frequencies. The predicted locations are not expected to match one by one.
 
 ![Next-location fit and predict on YJMob100K](../assets/benchmarks/next-location-yjmob-speed.png)
 
@@ -128,7 +128,7 @@ Model generation compared with scikit-mobility. These speeds come from the i7-10
 
 ## Across CPUs
 
-The suites were repeated on other machines, and no figure mixes them. The tables put the same Fastkit-Mobility workloads side by side as average seconds. The Ryzen 9 9950X3D is faster than the i7-10700 in every row, and on staypoints Fastkit-Mobility is ahead of trackintel on both.
+The tables show average seconds for the same Fastkit-Mobility workloads on multiple machines. Each figure uses data from only one machine. The timings in each row are lower on the Ryzen 9 9950X3D than on the i7-10700. The staypoint rows also show lower times for Fastkit-Mobility than for trackintel on both machines.
 
 **Individual measures, 4M Brightkite check-ins (time-sorted)**
 
@@ -143,7 +143,7 @@ The suites were repeated on other machines, and no figure mixes them. The tables
 | `home_location` | pandas | 0.225 | 0.140 |
 | `home_location` | Polars | 0.104 | 0.056 |
 
-**Staypoint generation, full GeoLife (24.9M points; trackintel is a single run)**
+**Staypoint generation, full GeoLife (24.9M points, one run for trackintel)**
 
 | Library | Core i7-10700 | Ryzen 9 9950X3D |
 |---|---:|---:|
@@ -162,7 +162,7 @@ The Xeon Silver 4316 results for the motif suite are not shown: they come from a
 
 ## Road network
 
-Compared with TransBigData and with stplanr using a local OSRM server, on GeoLife Beijing (Core i7-10700). This is mixed evidence: building a road network by fetching and extracting it is slower in Fastkit-Mobility, but the two are not like for like: Fastkit-Mobility fetches live data from Overture on S3, while stplanr's `osrm-extract` reads a local file. The comparable preparation step (CH preparation) favours Fastkit-Mobility. Values below are seconds from single runs; cells marked n/a mean the library has no matching operation.
+These runs use GeoLife Beijing on the Core i7-10700 to compare Fastkit-Mobility with TransBigData and stplanr. The stplanr runs use a local OSRM server. The results are mixed. Fastkit-Mobility takes longer to build a road network, but the two builds do different work. It fetches and extracts live Overture data from S3, while stplanr's `osrm-extract` reads a local file. For the comparable CH preparation step, Fastkit-Mobility is faster. Each value is the time in seconds for one run. A cell marked n/a means the library has no matching operation.
 
 | Operation | Scale | Fastkit-Mobility | TransBigData | stplanr (OSRM) |
 |---|---|---:|---:|---:|
@@ -187,7 +187,7 @@ Privacy-risk metrics on toy trajectories repeated 30 times, with scikit-mobility
 
 ## Distributed baseline: SparkMobility
 
-SparkMobility runs in local mode on one host and includes Parquet input and output. Its downstream operations ran on 283,168 rows against 67,456 for Fastkit-Mobility, and the two systems implement different algorithms for some operations. Read these plots as a scale reference, not a like-for-like contest.
+SparkMobility runs in local mode on one host and includes Parquet input and output. Its downstream operations ran on 283,168 rows against 67,456 for Fastkit-Mobility. Some operations also use different algorithms in SparkMobility and Fastkit-Mobility. The plots show the approximate scale of the timings. The differences in workloads prevent a direct comparison.
 
 ![Execution time against SparkMobility](../assets/benchmarks/sparkmobility-speed.png)
 
@@ -195,7 +195,7 @@ SparkMobility runs in local mode on one host and includes Parquet input and outp
 
 ## Scaling (Fastkit-Mobility only)
 
-These functions have no comparable implementation in the other libraries, so the tables show how Fastkit-Mobility scales on YJMob100K. Each cell is seconds (and peak extra megabytes, where recorded); the Core i7-10700 was used.
+The other libraries lack comparable functions. These tables show how Fastkit-Mobility scales on YJMob100K on the Core i7-10700. Each cell gives seconds and, where recorded, peak extra megabytes.
 
 **Daily motifs** (seconds / MB)
 
@@ -207,7 +207,7 @@ These functions have no comparable implementation in the other libraries, so the
 | 100M | 5.48 / 1,326.7 | 1.13 / 563.6 |
 | full (111.5M) | 6.08 / 1,484.2 | 1.21 / 633.2 |
 
-**Mobility laws, full dataset** (average seconds; the truncated power law uses the 87.4M rows that qualify)
+**Mobility laws, full dataset** (average seconds, with the truncated power law using the 87.4M rows that qualify)
 
 | Fit | pandas | Polars |
 |---|---:|---:|
@@ -225,4 +225,4 @@ The figures are drawn from the raw results of the sibling `fastmob_benchmarks` r
 uv run --no-project --with matplotlib python scripts/make_benchmark_figures.py
 ```
 
-Each figure is one entry of `figures()` in that script, so a new comparison needs one new entry.
+For each new comparison, add one entry to `figures()` in that script.

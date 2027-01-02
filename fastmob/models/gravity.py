@@ -17,7 +17,7 @@ TOT_OUTFLOW = "tot_outflow"
 
 
 def ci(i, number_locs):
-    """Return a one-hot normalisation indicator for the singly constrained Poisson fit.
+    """For the singly constrained Poisson fit, return the one-hot normalisation indicator for an origin.
 
     The singly constrained multinomial fit is implemented as a Poisson regression.
     Each origin location requires one extra indicator column to enforce its
@@ -363,9 +363,8 @@ class Gravity:
         Parameters
         ----------
         locations : Locations
-            Global locations on which to run the model. They must provide a
-            relevance column and, for ``"flows"`` and ``"flows_sample"`` output,
-            a total-outflow column.
+            Global locations on which to run the model. A relevance column is required. The ``"flows"`` and
+            ``"flows_sample"`` output formats also require a total-outflow column.
         tot_outflows_column : str, optional
             Name of the column containing the total outflow per location. Required
             when ``out_format`` is ``"flows"`` or ``"flows_sample"``. The default is
@@ -374,12 +373,12 @@ class Gravity:
             Name of the column containing the location relevance (e.g. population).
             The default is ``"relevance"``.
         out_format : str, optional
-            Format of the output. Accepted values:
+            Format of the output.
 
-            - ``"flows"`` — expected (average) flows between each pair of locations.
-            - ``"flows_sample"`` — randomly sampled integer flows.
-            - ``"probabilities"`` — probability of a trip from each origin to each
-              destination (does not require ``tot_outflows_column``).
+            - ``"flows"`` returns expected (average) flows between each pair of locations.
+            - ``"flows_sample"`` returns randomly sampled integer flows.
+            - ``"probabilities"`` returns the probability of a trip from each origin to each destination and does not
+              require ``tot_outflows_column``.
 
             The default is ``"flows"``.
 
@@ -483,28 +482,27 @@ class Gravity:
         Parameters
         ----------
         flow_df : FlowDataFrame or dataframe
-            Observed flows. Supply a ``Locations`` catalogue via ``locations`` or on the ``FlowDataFrame``
-            (as on the one returned by ``Gravity.generate()``). The table must contain ``origin``,
-            ``destination`` and ``flow`` columns by default. List only the pairs with flow: the pairs without flow are
-            added as zeros (see ``include_zeros``).
+            Provide the observed flows with a ``Locations`` catalogue, either via ``locations`` or on the
+            ``FlowDataFrame`` (as on the one returned by ``Gravity.generate()``). The table must contain ``origin``,
+            ``destination`` and ``flow`` columns by default. List only the pairs with flow. The fit adds the remaining
+            pairs as zeros (see ``include_zeros``).
         relevance_column : str, optional
             Name of the column of the locations catalogue that holds the location
             relevance (e.g. population). It is used for the origin and the destination unless
             ``origin_relevance_column`` or ``destination_relevance_column`` is given. The default is
             ``"relevance"``.
         robust : bool, optional
-            Report heteroskedasticity-robust (sandwich) standard errors and confidence intervals. Real flows are
-            usually overdispersed relative to the Poisson model, which makes the model-based errors too small;
-            the point estimates are the same either way. Default True. ``cov_type`` overrides it.
+            Report standard errors and confidence intervals with the sandwich correction for heteroskedasticity. Real
+            flows are usually overdispersed relative to the Poisson model, which makes the model-based errors too
+            small. The correction leaves the point estimates unchanged. Default True. ``cov_type`` overrides it.
         include_zeros : bool, optional
-            Add every pair of locations that is missing from ``flow_df`` as a flow of 0. Tables of observed flows,
-            such as the output of `trajectory_to_od`, list only the pairs with flow, and fitting those alone
-            biases the distance coefficient towards zero because the long pairs that nobody travels are missing
-            (Santos Silva and Tenreyro, 2006). The added pairs are the off-diagonal pairs of the catalogue whose
-            origin has at least one observed flow. The singly constrained fit needs memory for one row per pair (the square
-            of the number of locations: about 400 MB and 10 seconds for 1,000 locations); pass False only when the table already lists
-            every pair, as complete matrices do.
-            Default True.
+            Add every pair of locations missing from ``flow_df`` as a flow of 0. Tables of observed flows, such as the
+            output of `trajectory_to_od`, list only pairs with flow. Fitting those pairs alone biases the distance
+            coefficient towards zero because the long pairs that nobody travels are missing (Santos Silva and
+            Tenreyro, 2006). The added pairs are the off-diagonal pairs of the catalogue whose origin has at least one
+            observed flow. The singly constrained fit needs memory for one row per pair. The row count scales as the
+            square of the number of locations (about 400 MB and 10 seconds for 1,000 locations). Pass False only when
+            the table already lists every pair, as complete matrices do. Default True.
         origin_col : str, optional
             Name of the origin column in the flow table. Default ``"origin"``.
         destination_col : str, optional
@@ -515,13 +513,13 @@ class Gravity:
             Location catalogue to use for fitting. When supplied, it takes precedence over a catalogue
             attached to ``flow_df``. Required for a native dataframe or a flow object without a catalogue.
         origin_relevance_column : str, optional
-            Column of the catalogue with the size of the origin (the outflow side, for example residents or
-            departures). Default: ``relevance_column``. Only the globally constrained model has an origin size
-            term (``origin_exp``); the singly constrained model absorbs the origin in one level per origin, so
-            naming a column there is an error.
+            Column of the catalogue with the size of the origin (the outflow side, such as residents or departures).
+            Default: ``relevance_column``. Only the globally constrained model has an origin size term
+            (``origin_exp``). The singly constrained model uses one level per origin in its place and raises an error
+            if you specify a column.
         destination_relevance_column : str, optional
-            Column of the catalogue with the size of the destination (the inflow side, for example jobs or
-            arrivals). Default: ``relevance_column``.
+            Column of the catalogue with the size of the destination (the inflow side, such as jobs or arrivals).
+            Default: ``relevance_column``.
         cov_type : {"nonrobust", "HC0", "HC1"}, optional
             Covariance estimator of the standard errors. ``"nonrobust"`` is the model-based Poisson one, ``"HC0"``
             the sandwich estimator and ``"HC1"`` the same with the small-sample factor ``n / (n - k)``, where ``n``

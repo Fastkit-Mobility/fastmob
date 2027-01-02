@@ -203,7 +203,7 @@ class EPR:
             ``geometry`` column or explicit ``lat`` / ``lng`` columns.
         gravity_singly : Gravity or None, optional
             A singly constrained `Gravity` model used to derive
-            origin–destination trip probabilities. If ``None``, a default
+            trip probabilities from each origin to each destination. If ``None``, a default
             ``Gravity(gravity_type="singly constrained")`` is created automatically.
             The default is ``None``.
         n_agents : int, optional
@@ -629,10 +629,9 @@ class SpatialEPR(EPR):
         spatial_tessellation : DataFrame or GeoDataFrame
             Division of the territory into locations.
         gravity_singly : Gravity or None, optional
-            A singly constrained `Gravity` model. The relevance column is
-            ignored; only distances affect exploration probabilities. If ``None``,
-            a default ``Gravity(gravity_type="singly constrained")`` is created.
-            The default is ``None``.
+            A singly constrained `Gravity` model. Exploration probabilities depend only on distances and ignore the
+            relevance column. If ``None``, the method creates a default
+            ``Gravity(gravity_type="singly constrained")``. The default is ``None``.
         n_agents : int, optional
             Number of agents to simulate. The default is ``1``.
         starting_locations : list of int or None, optional

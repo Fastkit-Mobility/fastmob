@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 
 class Staypoints(BaseDataFrame):
-    """One row per detected stop: a place a user stayed for a while.
+    """Each row represents a detected stop, a place where a user stayed for a while.
 
     Parameters
     ----------
@@ -199,7 +199,7 @@ class Staypoints(BaseDataFrame):
         return df, user_id_col, timestamp_col, lat_col, lng_col
 
     def create_activity_flag(self, method: str = "time_threshold", time_threshold_min: float = 15.0) -> Staypoints:
-        """Flag each staypoint as a genuine "activity" by dwell time.
+        """Use dwell time to decide which staypoints count as an "activity".
 
         See `fastmob.preprocessing.create_activity_flag`.
 
@@ -233,8 +233,7 @@ class Staypoints(BaseDataFrame):
         Parameters
         ----------
         epsilon_km : float, optional
-            Approximate spatial scale, in km, used to select an H3 grid
-            resolution. Default ``0.1``.
+            Approximate spatial scale in km for selecting an H3 grid resolution. Default ``0.1``.
         min_samples : int, optional
             Minimum staypoints in an H3 cell for it to be active. Default
             ``1``.

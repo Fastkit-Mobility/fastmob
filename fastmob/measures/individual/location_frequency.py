@@ -56,21 +56,15 @@ def location_frequency(
     Parameters
     ----------
     traj : dataframe
-        Trajectory dataframe; any Narwhals-compatible eager backend (pandas,
-        polars, …).  Must have datetime, latitude, and longitude columns.
-        A user-ID column is optional; when absent the whole frame is treated
-        as a single individual.
+        Trajectory dataframe in any Narwhals-compatible eager backend (pandas, polars, …). It must have datetime,
+        latitude, and longitude columns. Without a user-ID column, the whole frame represents one individual.
     normalize : bool, optional
-        When ``True`` (default), the ``"location_frequency"`` column contains
-        the probability of visiting that location (count / total_visits), so
-        each user's frequencies sum to 1.0.  When ``False``, raw visit counts
-        are returned.
+        With the default of ``True``, ``"location_frequency"`` gives the probability of visiting each location (count
+        / total_visits). The frequencies sum to 1.0 for each user. With ``False``, the column gives raw visit counts.
     as_ranks : bool, optional
-        When ``True``, return a Python list where element *i* is the mean
-        visit frequency of the *i*-th most-visited location across all users
-        (rank-1 = most visited).  The list length equals the maximum number
-        of distinct locations visited by any single user.  When ``False``
-        (default), return a DataFrame.
+        When ``True``, return a Python list where element *i* is the mean visit frequency of the *i*-th most-visited
+        location across all users (rank-1 = most visited). The list length is the highest distinct-location count
+        among users. When ``False`` (default), return a DataFrame.
     datetime_col : str or None, optional
         Explicit datetime column name.  Auto-detected when None.
     lat_col : str or None, optional

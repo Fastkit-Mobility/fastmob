@@ -39,7 +39,7 @@ class RecastEventGraph:
 
 @dataclass(frozen=True)
 class RecastTemporalGraph:
-    """Packed Arrow event graphs; offsets delimit the edges for each day."""
+    """Packed Arrow event graphs with offsets that mark the edges for each day."""
 
     node_count: int
     node_ids: pa.Array
@@ -228,11 +228,11 @@ def recast_from_staypoints(
     Parameters
     ----------
     staypoints : Staypoints
-        Stays that carry a global ``location_id``.
+        Stays with a global ``location_id``.
     locations : Locations
         The global location catalogue.
     min_minutes_for_encounter : int, optional
-        Minimum time overlap, in minutes, for a contact. Default 5.
+        Minimum time overlap in minutes for a contact. Default 5.
     p_rnd : float, optional
         Tail probability of the null distributions used for the thresholds. Default 0.001.
     random_replicates : int, optional
@@ -298,16 +298,17 @@ def temporal_graph_from_staypoints(
     Parameters
     ----------
     staypoints : Staypoints
-        Stays that carry a global ``location_id``.
+        Stays with a global ``location_id``.
     locations : Locations
         The global location catalogue.
     min_minutes_for_encounter : int, optional
-        Minimum overlap, in minutes, for a contact. Default 5.
+        Minimum overlap in minutes for a contact. Default 5.
 
     Returns
     -------
     RecastTemporalGraph
-        One contact graph per day; ``time_steps`` is the number of days and ``event(i)`` gives day ``i``.
+        One contact graph per day. The number of days is ``time_steps``. Use ``event(i)`` to get the graph for day
+        ``i``.
     """
     min_contact_ms = _validate_options(min_minutes_for_encounter, 1e-3, 1)
     prepared = _prepare(staypoints, locations)
@@ -343,14 +344,14 @@ def rnd(event_graph: RecastEventGraph, *, seed: int = 42) -> RecastEventGraph:
     Parameters
     ----------
     event_graph : RecastEventGraph
-        The contact graph of one day, for example ``temporal_graph.event(i)``.
+        The contact graph of one day, such as ``temporal_graph.event(i)``.
     seed : int, optional
         Random seed. Default 42.
 
     Returns
     -------
     RecastEventGraph
-        The randomized graph. Degrees are preserved in expectation, not exactly.
+        The randomized graph. Degrees match the originals in expectation and can differ in a sample.
     """
     if not isinstance(event_graph, RecastEventGraph):
         raise TypeError("rnd requires a RecastEventGraph")
@@ -423,7 +424,7 @@ def validate_recast_from_staypoints(
     Parameters
     ----------
     staypoints : Staypoints
-        Stays that carry a global ``location_id``.
+        Stays with a global ``location_id``.
     locations : Locations
         The global location catalogue.
     min_minutes_for_encounter : optional
